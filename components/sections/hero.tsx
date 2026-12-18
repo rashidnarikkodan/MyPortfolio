@@ -119,7 +119,7 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
       {portraitSrc ? (
         <div
           ref={portraitWrapRef}
-          className="pointer-events-none absolute top-0 right-0 z-0 h-[68svh] w-[88vw] sm:h-[82svh] sm:w-[68vw] lg:inset-y-0 lg:h-full lg:w-[52vw] xl:w-[48vw]"
+          className="pointer-events-none absolute top-0 right-0 z-0 h-[56svh] w-[72vw] sm:h-[68svh] sm:w-[56vw] lg:top-[7.5svh] lg:h-[85svh] lg:w-[44vw] xl:w-[41vw]"
         >
           <IdentityPortrait portraitSrc={portraitSrc} name={siteConfig.name} />
         </div>
