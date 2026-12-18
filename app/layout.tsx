@@ -10,6 +10,7 @@ import { EdgeNavigation } from "@/components/layout/edge-navigation";
 import { Footer } from "@/components/layout/footer";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
 import { PortfolioTerminalHost } from "@/components/terminal/terminal-host";
+import { ClickWave } from "@/components/ui/click-wave";
 import { CustomCursor } from "@/components/ui/custom-cursor";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
@@ -203,7 +204,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${syne.variable} ${instrumentSerif.variable} ${jakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-background text-foreground">
+      <body className="flex min-h-full flex-col text-foreground">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[120] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
@@ -220,6 +221,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <SmoothScrollProvider>
           <ShaderBackground />
+          <ClickWave />
           <CustomCursor />
           <PortfolioTerminalHost />
           <EdgeNavigation />

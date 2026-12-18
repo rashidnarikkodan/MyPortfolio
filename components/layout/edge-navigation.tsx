@@ -99,10 +99,10 @@ export function EdgeNavigation() {
               ? "Close terminal (Ctrl+Enter / Esc)"
               : "Open terminal (Ctrl+Enter)"
           }
-          className={`group flex h-12 w-12 items-center justify-center rounded-xl transition-all duration-200 ${
+          className={`group flex h-12 w-12 items-center justify-center rounded-xl border transition-all duration-200 ${
             terminalOpen
-              ? "bg-primary/15 text-primary-soft shadow-[0_0_24px_rgba(139,92,246,0.32)]"
-              : "bg-[#0b0c12]/70 text-[#cbd5e1] backdrop-blur-md hover:bg-[#131022] hover:text-primary-soft"
+              ? "border-primary/60 bg-primary/20 text-primary-light shadow-[0_0_28px_rgba(139,92,246,0.42)]"
+              : "border-white/[0.08] bg-[#0b0c12]/80 text-[#cbd5e1] backdrop-blur-md hover:border-primary/50 hover:bg-primary/20 hover:text-primary-light hover:shadow-[0_0_24px_rgba(139,92,246,0.34)]"
           }`}
         >
           <SquareTerminal
@@ -136,15 +136,19 @@ export function EdgeNavigation() {
                         railHovered || active
                           ? "translate-x-0 opacity-100"
                           : "pointer-events-none translate-x-2 opacity-0"
-                      } ${active ? "text-[#f5f6fa]" : "text-[#6e7482] group-hover:text-[#a1a7b3]"}`}
+                      } ${
+                        active
+                          ? "font-medium text-primary-light"
+                          : "text-muted group-hover:text-primary-soft"
+                      }`}
                     >
                       {ch.label}
                     </span>
                     <span
-                      className={`block h-px transition-all duration-300 ${
+                      className={`block transition-all duration-300 ${
                         active
-                          ? "w-5 bg-primary"
-                          : "w-2.5 bg-white/25 group-hover:w-4 group-hover:bg-white/60"
+                          ? "h-[2px] w-6 bg-primary shadow-[0_0_10px_rgba(139,92,246,0.8)]"
+                          : "h-px w-2.5 bg-white/25 group-hover:w-4 group-hover:bg-primary-soft"
                       }`}
                     />
                   </Link>
@@ -155,7 +159,7 @@ export function EdgeNavigation() {
 
           <div
             aria-hidden="true"
-            className="relative h-44 w-px overflow-hidden bg-white/[0.12]"
+            className="relative h-44 w-[2px] overflow-hidden bg-white/[0.12]"
           >
             <motion.div
               style={{ scaleY: reducedMotion ? 1 : scaleY }}

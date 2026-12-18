@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+const MAX_RIPPLES = 4;
+
 const VERTEX_SHADER = `
   attribute vec2 a_position;
   void main() {
@@ -16,6 +18,7 @@ const FRAGMENT_SHADER = `
   uniform vec2 u_pointer;
   uniform float u_time;
   uniform float u_scroll;
+  uniform vec4 u_ripples[4];
 
   // Smooth procedural harmonic field for abyssal volumetric light
   float silkField(vec2 p, float t) {
@@ -29,18 +32,44 @@ const FRAGMENT_SHADER = `
   void main() {
     vec2 uv = gl_FragCoord.xy / u_resolution.xy;
     float aspect = u_resolution.x / max(u_resolution.y, 1.0);
-    vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * 2.0;
+    vec2 sp = (uv - 0.5) * vec2(aspect, 1.0) * 2.0;
+    vec2 p = sp;
 
     // Evolve vertical depth & subtle rotation feel with scroll
     p.y -= u_scroll * 1.45;
     p.x += sin(u_scroll * 3.14159) * 0.22;
 
-    // Fluid pointer displacement
+    // Interactive click-driven concentric water waves
+    vec2 rippleWarp = vec2(0.0);
+    float rippleHighlight = 0.0;
+    float rippleCrest = 0.0;
+
+    for (int i = 0; i < 4; i++) {
+      vec4 r = u_ripples[i];
+      float age = u_time - r.z;
+      if (r.w > 0.5 && age >= 0.0 && age < 2.4) {
+        vec2 clickPos = (r.xy - 0.5) * vec2(aspect, 1.0) * 2.0;
+        vec2 toFrag = sp - clickPos;
+        float d = length(toFrag);
+        float radius = age * 2.1;
+        float delta = d - radius;
+
+        float envelope = exp(-delta * delta * 26.0) * exp(-age * 1.15);
+        float wave = sin(delta * 28.0) * envelope;
+        vec2 dir = toFrag / max(d, 0.0001);
+
+        rippleWarp += dir * wave * 0.2;
+        rippleHighlight += max(wave, 0.0) * 0.32;
+        rippleCrest += exp(-delta * delta * 140.0) * exp(-age * 1.25) * 0.2;
+      }
+    }
+
+    // Fluid pointer displacement + water wave refraction
     vec2 ptr = (u_pointer - 0.5) * vec2(aspect, 1.0) * 2.0;
     ptr.y -= u_scroll * 1.45;
     float dist = length(p - ptr);
     float aura = exp(-dist * 1.85);
-    vec2 warped = p + normalize(p - ptr + 0.0001) * aura * 0.18;
+    vec2 warped = p + normalize(p - ptr + 0.0001) * aura * 0.18 + rippleWarp;
 
     float f1 = silkField(warped, u_time);
     float f2 = silkField(warped * 1.35 + vec2(f1 * 0.4), u_time * 0.85);
@@ -52,6 +81,7 @@ const FRAGMENT_SHADER = `
     vec3 abyss = vec3(0.015, 0.015, 0.024);
     vec3 amethyst = vec3(0.545, 0.361, 0.965);
     vec3 orchid = vec3(0.659, 0.333, 0.969);
+    vec3 pearlViolet = vec3(0.769, 0.710, 0.992);
 
     // Shift color balance gently across scroll journey
     float colorShift = clamp(0.35 + f1 * 0.35 + u_scroll * 0.45, 0.0, 1.0);
@@ -63,6 +93,7 @@ const FRAGMENT_SHADER = `
     color += accent * crest * (0.055 + aura * 0.075) * (0.4 + 0.6 * radialMask);
     color += accent * contour * (0.025 + aura * 0.05) * radialMask;
     color += mix(amethyst, orchid, 0.55) * aura * 0.06;
+    color += mix(amethyst, pearlViolet, 0.45) * (rippleHighlight + rippleCrest);
 
     gl_FragColor = vec4(color, 1.0);
   }
@@ -141,9 +172,14 @@ export function ShaderBackground() {
     const ptrLoc = gl.getUniformLocation(program, "u_pointer");
     const timeLoc = gl.getUniformLocation(program, "u_time");
     const scrollLoc = gl.getUniformLocation(program, "u_scroll");
+    const ripplesLoc =
+      gl.getUniformLocation(program, "u_ripples[0]") ??
+      gl.getUniformLocation(program, "u_ripples");
 
     const pointerTarget = { x: 0.58, y: 0.52 };
     const pointerCurrent = { x: 0.58, y: 0.52 };
+    const rippleData = new Float32Array(MAX_RIPPLES * 4);
+    let rippleCursor = 0;
     let scrollProgress = 0;
     let maxScroll = 1;
     let rafId = 0;
@@ -170,6 +206,16 @@ export function ShaderBackground() {
       pointerTarget.y = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
     };
 
+    const handlePointerDown = (e: PointerEvent) => {
+      const elapsedSec = (performance.now() - start) * 0.001;
+      const offset = rippleCursor * 4;
+      rippleData[offset] = e.clientX / Math.max(window.innerWidth, 1);
+      rippleData[offset + 1] = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
+      rippleData[offset + 2] = elapsedSec;
+      rippleData[offset + 3] = 1;
+      rippleCursor = (rippleCursor + 1) % MAX_RIPPLES;
+    };
+
     const handleScroll = () => {
       scrollProgress = window.scrollY / maxScroll;
     };
@@ -187,6 +233,9 @@ export function ShaderBackground() {
       gl.uniform2f(ptrLoc, pointerCurrent.x, pointerCurrent.y);
       gl.uniform1f(timeLoc, (now - start) * 0.001);
       gl.uniform1f(scrollLoc, scrollProgress);
+      if (ripplesLoc) {
+        gl.uniform4fv(ripplesLoc, rippleData);
+      }
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
       rafId = window.requestAnimationFrame(render);
@@ -205,6 +254,10 @@ export function ShaderBackground() {
 
     window.addEventListener("resize", handleResize);
     window.addEventListener("pointermove", handlePointer, { passive: true });
+    window.addEventListener("pointerdown", handlePointerDown, {
+      passive: true,
+      capture: true,
+    });
     window.addEventListener("scroll", handleScroll, { passive: true });
     document.addEventListener("visibilitychange", handleVisibility);
 
@@ -217,6 +270,9 @@ export function ShaderBackground() {
       resizeObserver.disconnect();
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("pointermove", handlePointer);
+      window.removeEventListener("pointerdown", handlePointerDown, {
+        capture: true,
+      });
       window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("visibilitychange", handleVisibility);
       gl.deleteBuffer(buffer);

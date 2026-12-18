@@ -54,7 +54,6 @@ html {
 }
 
 body {
-  background-color: var(--bg-void);
   color: var(--text-primary);
   font-family: var(--font-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
   text-rendering: optimizeLegibility;
