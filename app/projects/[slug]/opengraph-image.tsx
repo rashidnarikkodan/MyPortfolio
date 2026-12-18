@@ -42,7 +42,7 @@ export default async function ProjectOpenGraphImage({
           padding: "64px 72px",
           backgroundColor: "#040406",
           backgroundImage:
-            "radial-gradient(circle at 85% 20%, rgba(59,130,246,0.24), transparent 52%), radial-gradient(circle at 12% 90%, rgba(139,92,246,0.16), transparent 45%)",
+            "radial-gradient(circle at 85% 20%, rgba(139,92,246,0.26), transparent 52%), radial-gradient(circle at 12% 90%, rgba(168,85,247,0.16), transparent 45%)",
           color: "#f5f6fa",
           fontFamily: "sans-serif",
         }}
@@ -60,7 +60,7 @@ export default async function ProjectOpenGraphImage({
               fontSize: 17,
               letterSpacing: "0.2em",
               textTransform: "uppercase",
-              color: "#3b82f6",
+              color: "#8b5cf6",
             }}
           >
             {category}
@@ -123,7 +123,7 @@ export default async function ProjectOpenGraphImage({
           }}
         >
           <span>{stack}</span>
-          <span style={{ color: "#3b82f6" }}>Case Study</span>
+          <span style={{ color: "#a78bfa" }}>Case Study</span>
         </div>
       </div>
     ),

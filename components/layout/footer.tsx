@@ -49,7 +49,7 @@ export function Footer() {
             type="button"
             onClick={openPortfolioTerminal}
             aria-label="Open portfolio terminal"
-            className="inline-flex items-center gap-1.5 text-[#a1a7b3] transition-colors hover:text-[#3b82f6]"
+            className="inline-flex items-center gap-1.5 text-copy-secondary transition-colors hover:text-primary-soft"
           >
             <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Terminal</span>

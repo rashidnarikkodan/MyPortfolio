@@ -1,21 +1,12 @@
 "use client";
 
-import { ArrowUpRight, Terminal, X } from "lucide-react";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-} from "motion/react";
+import { SquareTerminal } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSmoothScroll } from "@/components/providers/smooth-scroll-provider";
-import { openPortfolioTerminal } from "@/components/terminal/terminal-host";
-import { Magnetic } from "@/components/ui/magnetic";
-import { siteConfig } from "@/config/site";
-import { mainProjects } from "@/data/projects";
+import { togglePortfolioTerminal } from "@/components/terminal/terminal-host";
 
 const CHAPTERS = [
   { id: "hero", num: "01", label: "Introduction", href: "/#hero" },
@@ -33,9 +24,9 @@ export function EdgeNavigation() {
   const reducedMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
 
-  const [curtainOpen, setCurtainOpen] = useState(false);
   const [activeId, setActiveId] = useState("hero");
   const [railHovered, setRailHovered] = useState(false);
+  const [terminalOpen, setTerminalOpen] = useState(false);
 
   const { scrollYProgress } = useScroll();
   const scaleY = useSpring(scrollYProgress, {
@@ -43,6 +34,18 @@ export function EdgeNavigation() {
     damping: 26,
     restDelta: 0.001,
   });
+
+  useEffect(() => {
+    const onTerminalState = (event: Event) => {
+      const custom = event as CustomEvent<{ open?: boolean }>;
+      setTerminalOpen(Boolean(custom.detail?.open));
+    };
+
+    window.addEventListener("portfolio-terminal-state", onTerminalState);
+    return () => {
+      window.removeEventListener("portfolio-terminal-state", onTerminalState);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isHome) return;
@@ -71,23 +74,7 @@ export function EdgeNavigation() {
     };
   }, [isHome]);
 
-  useEffect(() => {
-    if (!curtainOpen) return;
-
-    window.dispatchEvent(new CustomEvent("lenis-pause"));
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setCurtainOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.dispatchEvent(new CustomEvent("lenis-resume"));
-    };
-  }, [curtainOpen]);
-
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    setCurtainOpen(false);
     if (isHome && href.startsWith("/#")) {
       e.preventDefault();
       scrollTo(href.replace("/", ""));
@@ -96,30 +83,34 @@ export function EdgeNavigation() {
 
   return (
     <>
-      {/* Minimal Top-Right Essential Controls Only (No logo, no repeated name, no borders) */}
-      <div className="no-print fixed top-6 right-6 z-40 flex items-center gap-6 sm:top-8 sm:right-10 lg:right-14">
-        <Magnetic strength={0.18}>
-          <button
-            type="button"
-            onClick={openPortfolioTerminal}
-            aria-label="Open portfolio terminal"
-            className="flex items-center text-[#a1a7b3] transition-colors hover:text-[#3b82f6]"
-          >
-            <Terminal className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </Magnetic>
-
-        <Magnetic strength={0.2}>
-          <button
-            type="button"
-            onClick={() => setCurtainOpen(true)}
-            aria-expanded={curtainOpen}
-            aria-label="Open navigation index"
-            className="text-xs font-medium tracking-[0.2em] text-[#d1d5db] uppercase transition-colors hover:text-[#f5f6fa]"
-          >
-            Index
-          </button>
-        </Magnetic>
+      {/* Top-Right Terminal On/Off Toggle (Always accessible in corner above blurred backdrop) */}
+      <div className="no-print fixed top-4 right-4 z-[90] sm:top-6 sm:right-6">
+        <button
+          type="button"
+          onClick={togglePortfolioTerminal}
+          aria-pressed={terminalOpen}
+          aria-label={
+            terminalOpen
+              ? "Turn off portfolio terminal"
+              : "Turn on portfolio terminal"
+          }
+          title={
+            terminalOpen
+              ? "Close terminal (Ctrl+Enter / Esc)"
+              : "Open terminal (Ctrl+Enter)"
+          }
+          className={`group flex h-12 w-12 items-center justify-center rounded-xl transition-all duration-200 ${
+            terminalOpen
+              ? "bg-primary/15 text-primary-soft shadow-[0_0_24px_rgba(139,92,246,0.32)]"
+              : "bg-[#0b0c12]/70 text-[#cbd5e1] backdrop-blur-md hover:bg-[#131022] hover:text-primary-soft"
+          }`}
+        >
+          <SquareTerminal
+            className="h-6 w-6 transition-transform duration-200 group-hover:scale-105 sm:h-7 sm:w-7"
+            strokeWidth={1.75}
+            aria-hidden="true"
+          />
+        </button>
       </div>
 
       {/* Right-Edge Vertical Spatial Progress Filament */}
@@ -152,7 +143,7 @@ export function EdgeNavigation() {
                     <span
                       className={`block h-px transition-all duration-300 ${
                         active
-                          ? "w-5 bg-[#3b82f6]"
+                          ? "w-5 bg-primary"
                           : "w-2.5 bg-white/25 group-hover:w-4 group-hover:bg-white/60"
                       }`}
                     />
@@ -168,168 +159,11 @@ export function EdgeNavigation() {
           >
             <motion.div
               style={{ scaleY: reducedMotion ? 1 : scaleY }}
-              className="h-full w-full origin-top bg-gradient-to-b from-[#3b82f6] via-[#7c3aed] to-[#10b981]"
+              className="h-full w-full origin-top bg-gradient-to-b from-primary via-secondary to-secondary-deep"
             />
           </div>
         </nav>
       ) : null}
-
-      {/* Full-Screen Editorial Navigation Curtain */}
-      <AnimatePresence>
-        {curtainOpen ? (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Site navigation index"
-            initial={
-              reducedMotion
-                ? { opacity: 0 }
-                : { clipPath: "inset(0 0 100% 0)", opacity: 0.9 }
-            }
-            animate={
-              reducedMotion
-                ? { opacity: 1 }
-                : { clipPath: "inset(0 0 0% 0)", opacity: 1 }
-            }
-            exit={
-              reducedMotion
-                ? { opacity: 0 }
-                : { clipPath: "inset(0 0 100% 0)", opacity: 0.9 }
-            }
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-0 z-50 flex flex-col justify-between overflow-y-auto bg-[#040406]/96 px-6 py-8 backdrop-blur-xl sm:px-12 lg:px-20"
-          >
-            <div className="flex items-center justify-end gap-6">
-              <button
-                type="button"
-                onClick={() => {
-                  setCurtainOpen(false);
-                  openPortfolioTerminal();
-                }}
-                aria-label="Open portfolio terminal"
-                className="text-[#a1a7b3] transition-colors hover:text-[#3b82f6]"
-              >
-                <Terminal className="h-4 w-4" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setCurtainOpen(false)}
-                aria-label="Close navigation index"
-                className="flex items-center gap-2 text-xs font-medium tracking-[0.18em] text-[#a1a7b3] uppercase transition-colors hover:text-[#f5f6fa]"
-              >
-                <span>Close</span>
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="my-auto grid gap-14 py-12 lg:grid-cols-12">
-              <div className="lg:col-span-7">
-                <p className="mb-6 text-xs tracking-[0.22em] text-[#6e7482] uppercase">
-                  Sections
-                </p>
-                <ul className="space-y-2">
-                  {CHAPTERS.map((item, idx) => (
-                    <motion.li
-                      key={item.href}
-                      initial={reducedMotion ? false : { opacity: 0, y: 18 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{
-                        duration: 0.4,
-                        delay: 0.08 + idx * 0.03,
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                    >
-                      <Link
-                        href={item.href}
-                        onClick={(e) => handleNav(e, item.href)}
-                        className="group flex items-baseline gap-5 py-1 text-3xl font-semibold tracking-tight text-[#a1a7b3] transition-colors hover:text-[#f5f6fa] sm:text-5xl"
-                      >
-                        <span className="font-serif text-lg italic text-[#3b82f6] transition-transform duration-300 group-hover:translate-x-1">
-                          {item.num}
-                        </span>
-                        <span className="font-display transition-transform duration-300 group-hover:translate-x-3">
-                          {item.label}
-                        </span>
-                      </Link>
-                    </motion.li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="flex flex-col justify-end gap-10 lg:col-span-5">
-                <div>
-                  <p className="mb-5 text-xs tracking-[0.22em] text-[#6e7482] uppercase">
-                    Case Studies
-                  </p>
-                  <div className="space-y-5">
-                    {mainProjects.map((project) => (
-                      <Link
-                        key={project.slug}
-                        href={`/projects/${project.slug}`}
-                        onClick={() => setCurtainOpen(false)}
-                        className="group flex items-baseline justify-between gap-4 py-1 text-[#d1d5db] transition-colors hover:text-[#f5f6fa]"
-                      >
-                        <div>
-                          <span className="font-serif text-2xl italic text-[#f5f6fa] transition-colors group-hover:text-[#3b82f6]">
-                            {project.name}
-                          </span>
-                          <p className="mt-0.5 text-xs text-[#6e7482]">
-                            {project.subtitle}
-                          </p>
-                        </div>
-                        <ArrowUpRight
-                          className="h-4 w-4 shrink-0 text-[#6e7482] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#f5f6fa]"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-6 text-xs text-[#a1a7b3]">
-                  <a
-                    href={siteConfig.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="editorial-link hover:text-[#f5f6fa]"
-                  >
-                    GitHub
-                  </a>
-                  <a
-                    href={siteConfig.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="editorial-link hover:text-[#f5f6fa]"
-                  >
-                    LinkedIn
-                  </a>
-                  <a
-                    href={siteConfig.leetcode}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="editorial-link hover:text-[#f5f6fa]"
-                  >
-                    LeetCode
-                  </a>
-                  <a
-                    href={siteConfig.resumePath}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="editorial-link hover:text-[#f5f6fa]"
-                  >
-                    Resume
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end text-xs text-[#6e7482]">
-              <span>Esc to close</span>
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
     </>
   );
 }

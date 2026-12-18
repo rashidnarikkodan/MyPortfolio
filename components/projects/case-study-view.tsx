@@ -28,7 +28,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
 
       {/* Editorial Header */}
       <header className="mb-16 max-w-5xl">
-        <p className="mb-4 text-sm tracking-wide text-[#3b82f6]">
+        <p className="mb-4 text-sm tracking-wide text-primary">
           {project.category} ·{" "}
           <span className="text-[#10b981]">{project.status}</span>
         </p>
@@ -54,7 +54,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
                 className="editorial-link font-medium text-[#f5f6fa]"
               >
                 <span>Open Live Application</span>
-                <ArrowUpRight className="h-4 w-4 text-[#3b82f6]" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4 text-primary" aria-hidden="true" />
               </a>
             ) : null}
             {project.links.github ? (
@@ -65,7 +65,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
                 className="editorial-link text-[#c4c9d4] hover:text-[#f5f6fa]"
               >
                 <span>Source Code</span>
-                <ArrowUpRight className="h-4 w-4 text-[#3b82f6]" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4 text-primary" aria-hidden="true" />
               </a>
             ) : null}
           </div>
@@ -96,7 +96,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
       <section className="mb-20 grid gap-12 lg:grid-cols-2 lg:gap-16">
         <div>
           <h2 className="mb-4 flex items-baseline gap-3">
-            <span className="font-serif text-xl italic text-[#3b82f6]">01</span>
+            <span className="font-serif text-xl italic text-primary">01</span>
             <span className="font-display text-2xl font-semibold text-[#f5f6fa]">
               Project Overview
             </span>
@@ -122,7 +122,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
       {/* Personal Contribution */}
       <section className="mb-20 max-w-5xl border-t border-white/[0.08] pt-14">
         <h2 className="mb-6 flex items-baseline gap-3">
-          <span className="font-serif text-xl italic text-[#3b82f6]">03</span>
+          <span className="font-serif text-xl italic text-primary">03</span>
           <span className="font-display text-2xl font-semibold text-[#f5f6fa]">
             Engineering Ownership &amp; Contribution
           </span>
@@ -130,7 +130,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
         <ul className="space-y-4 text-base leading-[1.75] text-[#d1d5db] sm:text-[17px]">
           {project.personalContribution.map((item) => (
             <li key={item} className="flex items-baseline gap-3.5">
-              <span className="h-px w-4 shrink-0 bg-[#3b82f6]" />
+              <span className="h-px w-4 shrink-0 bg-primary" />
               <span>{item}</span>
             </li>
           ))}
@@ -141,7 +141,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
       <section className="mb-20 border-t border-white/[0.08] pt-14">
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="flex items-baseline gap-3">
-            <span className="font-serif text-xl italic text-[#3b82f6]">04</span>
+            <span className="font-serif text-xl italic text-primary">04</span>
             <span className="font-display text-2xl font-semibold text-[#f5f6fa]">
               System Architecture
             </span>
@@ -149,7 +149,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
           {project.slug === "washqueue" ? (
             <Link
               href="/#architecture"
-              className="editorial-link text-sm text-[#93c5fd]"
+              className="editorial-link text-sm text-primary-light"
             >
               <span>Open Interactive Architecture Explorer</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -167,7 +167,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
               key={layer.layer}
               className="border-l border-white/[0.12] pl-6"
             >
-              <p className="text-sm text-[#93c5fd]">{layer.stack}</p>
+              <p className="text-sm text-primary-light">{layer.stack}</p>
               <h3 className="font-display mt-1.5 text-xl font-semibold text-[#f5f6fa]">
                 {layer.layer}
               </h3>
@@ -182,7 +182,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
       {/* Technology Decisions */}
       <section className="mb-20 border-t border-white/[0.08] pt-14">
         <h2 className="mb-8 flex items-baseline gap-3">
-          <span className="font-serif text-xl italic text-[#3b82f6]">05</span>
+          <span className="font-serif text-xl italic text-primary">05</span>
           <span className="font-display text-2xl font-semibold text-[#f5f6fa]">
             Technology Decisions
           </span>
@@ -207,7 +207,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
       {/* Challenges, Solutions & Trade-offs */}
       <section className="mb-24 border-t border-white/[0.08] pt-14">
         <h2 className="mb-10 flex items-baseline gap-3">
-          <span className="font-serif text-xl italic text-[#3b82f6]">06</span>
+          <span className="font-serif text-xl italic text-primary">06</span>
           <span className="font-display text-2xl font-semibold text-[#f5f6fa]">
             Engineering Challenges, Solutions &amp; Trade-offs
           </span>
@@ -267,7 +267,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
           className="editorial-link shrink-0 text-base font-medium text-[#f5f6fa]"
         >
           <span>Explore {nextProject.name}</span>
-          <ArrowRight className="h-4 w-4 text-[#3b82f6]" aria-hidden="true" />
+          <ArrowRight className="h-4 w-4 text-primary" aria-hidden="true" />
         </Link>
       </div>
     </div>

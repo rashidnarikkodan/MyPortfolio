@@ -195,7 +195,7 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
                 {copiedEmail ? (
                   <Check className="h-3.5 w-3.5 text-[#10b981]" aria-hidden="true" />
                 ) : (
-                  <Copy className="h-3.5 w-3.5 text-[#3b82f6]" aria-hidden="true" />
+                  <Copy className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
                 )}
               </button>
             </span>
@@ -246,9 +246,9 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
           >
             <span>Scroll</span>
             <span className="relative flex h-8 w-4 items-center justify-center">
-              <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-white/20 transition-colors group-hover:bg-[#3b82f6]" />
+              <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-white/20 transition-colors group-hover:bg-primary" />
               <ArrowDown
-                className="h-3.5 w-3.5 translate-y-1.5 text-[#3b82f6] transition-transform duration-300 group-hover:translate-y-2.5"
+                className="h-3.5 w-3.5 translate-y-1.5 text-primary transition-transform duration-300 group-hover:translate-y-2.5"
                 aria-hidden="true"
               />
             </span>

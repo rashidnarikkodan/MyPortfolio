@@ -59,7 +59,7 @@ export function ContactSection() {
       <div className="grid items-end gap-16 lg:grid-cols-12">
         {/* Left: Oversized Closing Statement & Primary Email */}
         <div className="lg:col-span-6">
-          <p className="mb-4 text-xs tracking-[0.22em] text-[#3b82f6] uppercase">
+          <p className="mb-4 text-xs tracking-[0.22em] text-primary uppercase">
             07 — Closing &amp; Contact
           </p>
 
@@ -104,7 +104,7 @@ export function ContactSection() {
                 {copiedEmail ? (
                   <Check className="h-4 w-4 text-[#10b981]" aria-hidden="true" />
                 ) : (
-                  <Copy className="h-4 w-4 text-[#3b82f6]" aria-hidden="true" />
+                  <Copy className="h-4 w-4 text-primary" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -127,13 +127,13 @@ export function ContactSection() {
                 data-cursor="link"
                 className="group flex items-center justify-between gap-6 py-4 transition-colors hover:border-white/[0.16]"
               >
-                <span className="text-xs tracking-[0.18em] text-[#8b92a1] uppercase transition-colors group-hover:text-[#3b82f6]">
+                <span className="text-xs tracking-[0.18em] text-[#8b92a1] uppercase transition-colors group-hover:text-primary">
                   {channel.label}
                 </span>
                 <span className="inline-flex items-center gap-2 text-sm text-[#e2e8f0] transition-colors group-hover:text-white sm:text-base">
                   <span>{channel.value}</span>
                   <ArrowUpRight
-                    className="h-4 w-4 shrink-0 text-[#3b82f6] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="h-4 w-4 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </span>

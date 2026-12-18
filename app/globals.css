@@ -10,9 +10,13 @@
   --text-primary: #f5f6fa;
   --text-secondary: #a1a7b3;
   --text-muted: #6e7482;
-  --accent-blue: #3b82f6;
-  --accent-violet: #7c3aed;
-  --accent-emerald: #10b981;
+  --primary: #8b5cf6;
+  --primary-soft: #a78bfa;
+  --primary-light: #c4b5fd;
+  --secondary: #a855f7;
+  --secondary-deep: #7c3aed;
+  --success: #10b981;
+  --danger: #f87171;
   color-scheme: dark;
 }
 
@@ -22,8 +26,15 @@
   --color-surface: var(--bg-surface);
   --color-panel: var(--bg-panel);
   --color-elevated: var(--bg-elevated);
-  --color-accent-blue: var(--accent-blue);
-  --color-accent-violet: var(--accent-violet);
+  --color-copy-secondary: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-light: var(--primary-light);
+  --color-secondary: var(--secondary);
+  --color-secondary-deep: var(--secondary-deep);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
   --font-display: var(--font-syne), var(--font-jakarta-sans), ui-sans-serif, sans-serif;
   --font-serif: var(--font-instrument-serif), Georgia, serif;
   --font-sans: var(--font-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
@@ -52,7 +63,7 @@ body {
 }
 
 ::selection {
-  background-color: rgba(59, 130, 246, 0.32);
+  background-color: rgba(139, 92, 246, 0.34);
   color: #ffffff;
 }
 
@@ -71,7 +82,7 @@ body {
   bottom: -2px;
   width: 100%;
   height: 1px;
-  background: linear-gradient(90deg, #3b82f6, #7c3aed);
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
@@ -85,7 +96,7 @@ body {
 
 /* Accessible keyboard focus ring */
 :focus-visible {
-  outline: 2px solid var(--accent-blue);
+  outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
 
@@ -109,7 +120,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #040406;
+  background: var(--bg-void);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -118,7 +129,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(59, 130, 246, 0.45);
+  background: rgba(139, 92, 246, 0.5);
 }
 
 @media print {

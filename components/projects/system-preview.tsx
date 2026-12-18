@@ -51,15 +51,15 @@ export function SystemPreview({ project }: SystemPreviewProps) {
     return (
       <div
         ref={containerRef}
-        className="relative flex aspect-video min-h-[420px] w-full flex-col overflow-hidden border border-[#3b82f6]/50 bg-[#07080d]/95"
+        className="relative flex aspect-video min-h-[420px] w-full flex-col overflow-hidden border border-primary/50 bg-[#07080d]/95"
       >
         {/* Minimal Iframe Control Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#3b82f6]/25 px-4 py-3 text-sm sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/25 px-4 py-3 text-sm sm:px-6">
           <div className="flex items-center gap-4">
             <button
               type="button"
               onClick={() => setMode("live")}
-              className="border-b border-[#3b82f6] pb-0.5 text-[#f5f6fa]"
+              className="border-b border-primary pb-0.5 text-foreground"
             >
               Live Preview
             </button>
@@ -78,7 +78,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
               onClick={() => setViewport("desktop")}
               aria-label="Desktop preview width"
               className={`transition-colors ${
-                viewport === "desktop" ? "text-[#3b82f6]" : "hover:text-[#f5f6fa]"
+                viewport === "desktop" ? "text-primary" : "hover:text-foreground"
               }`}
             >
               <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
@@ -88,7 +88,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
               onClick={() => setViewport("mobile")}
               aria-label="Mobile preview width"
               className={`transition-colors ${
-                viewport === "mobile" ? "text-[#3b82f6]" : "hover:text-[#f5f6fa]"
+                viewport === "mobile" ? "text-primary" : "hover:text-foreground"
               }`}
             >
               <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
@@ -111,7 +111,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
               className="inline-flex items-center gap-1 text-[#d1d5db] transition-colors hover:text-[#f5f6fa]"
             >
               <span>Open</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#3b82f6]" aria-hidden="true" />
+              <ArrowUpRight className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -138,7 +138,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
               referrerPolicy="no-referrer-when-downgrade"
               className={`h-full bg-white transition-all duration-300 ${
                 viewport === "mobile"
-                  ? "w-[375px] max-w-full border-x border-[#3b82f6]/45"
+                  ? "w-[375px] max-w-full border-x border-primary/45"
                   : "w-full border-0"
               } ${frameLoaded ? "opacity-100" : "opacity-0"}`}
             />
@@ -160,7 +160,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
       <button
         type="button"
         onClick={() => setMode("system")}
-        className="border-b border-[#3b82f6] pb-0.5 text-[#f5f6fa]"
+        className="border-b border-primary pb-0.5 text-foreground"
       >
         System View
       </button>
@@ -210,7 +210,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 60% 55% at 80% 20%, rgba(59,130,246,0.14), transparent), radial-gradient(ellipse 50% 50% at 15% 85%, rgba(124,58,237,0.12), transparent)",
+              "radial-gradient(ellipse 60% 55% at 80% 20%, rgba(139,92,246,0.16), transparent), radial-gradient(ellipse 50% 50% at 15% 85%, rgba(168,85,247,0.12), transparent)",
           }}
         />
 
@@ -232,7 +232,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
                   onClick={() => setWashStage(stage.key)}
                   className={`border-b pb-1 transition-colors ${
                     washStage === stage.key
-                      ? "border-[#3b82f6] text-[#f5f6fa]"
+                      ? "border-primary text-foreground"
                       : "border-transparent text-[#8b92a1] hover:text-[#d1d5db]"
                   }`}
                 >
@@ -252,7 +252,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
           </div>
           <div>
             <p className="text-sm text-[#9ca3af]">Redis &amp; Persistence</p>
-            <p className="mt-2 font-mono text-sm leading-relaxed text-[#93c5fd] sm:text-[15px]">
+            <p className="mt-2 font-mono text-sm leading-relaxed text-primary-light sm:text-[15px]">
               {current.redisState}
             </p>
           </div>
@@ -283,7 +283,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 60% 50% at 25% 25%, rgba(124,58,237,0.14), transparent), radial-gradient(ellipse 55% 50% at 85% 80%, rgba(59,130,246,0.1), transparent)",
+              "radial-gradient(ellipse 60% 50% at 25% 25%, rgba(124,58,237,0.16), transparent), radial-gradient(ellipse 55% 50% at 85% 80%, rgba(168,85,247,0.12), transparent)",
           }}
         />
 
@@ -301,7 +301,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
 
         <div className="relative z-10 my-8 grid gap-8 sm:grid-cols-3">
           <div>
-            <p className="font-serif text-xl italic text-[#3b82f6] sm:text-2xl">
+            <p className="font-serif text-xl italic text-primary sm:text-2xl">
               01 Storefront
             </p>
             <p className="mt-2.5 text-base leading-relaxed text-[#d1d5db]">
@@ -348,7 +348,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 65% 55% at 75% 25%, rgba(59,130,246,0.12), transparent), radial-gradient(ellipse 50% 50% at 20% 80%, rgba(16,185,129,0.08), transparent)",
+              "radial-gradient(ellipse 65% 55% at 75% 25%, rgba(139,92,246,0.14), transparent), radial-gradient(ellipse 50% 50% at 20% 80%, rgba(16,185,129,0.08), transparent)",
           }}
         />
 
@@ -368,7 +368,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
                 onClick={() => setLocale("en")}
                 className={`border-b pb-1 transition-colors ${
                   locale === "en"
-                    ? "border-[#3b82f6] text-[#f5f6fa]"
+                    ? "border-primary text-foreground"
                     : "border-transparent text-[#8b92a1] hover:text-[#d1d5db]"
                 }`}
               >
@@ -391,7 +391,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
 
         <div
           dir={locale === "ar" ? "rtl" : "ltr"}
-          className="relative z-10 my-8 border-l-2 border-[#3b82f6]/60 py-2 pl-5 rtl:border-r-2 rtl:border-l-0 rtl:pr-5 rtl:pl-0"
+          className="relative z-10 my-8 border-l-2 border-primary/60 py-2 pl-5 rtl:border-r-2 rtl:border-l-0 rtl:pr-5 rtl:pl-0"
         >
           <p className="font-display text-2xl font-semibold text-[#f5f6fa] sm:text-3xl">
             {locale === "ar"
@@ -420,7 +420,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
               type="button"
               onClick={() => setRbacRole("admin")}
               className={
-                rbacRole === "admin" ? "text-[#3b82f6]" : "text-[#8b92a1]"
+                rbacRole === "admin" ? "text-primary" : "text-[#8b92a1]"
               }
             >
               Admin RBAC Scope
@@ -447,7 +447,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 60% 55% at 75% 25%, rgba(59,130,246,0.12), transparent), radial-gradient(ellipse 50% 50% at 20% 80%, rgba(124,58,237,0.1), transparent)",
+            "radial-gradient(ellipse 60% 55% at 75% 25%, rgba(139,92,246,0.14), transparent), radial-gradient(ellipse 50% 50% at 20% 80%, rgba(168,85,247,0.1), transparent)",
         }}
       />
 
@@ -464,7 +464,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
       <div className="relative z-10 my-8 grid gap-8 sm:grid-cols-2">
         {project.architectureLayers.slice(0, 4).map((layer, idx) => (
           <div key={layer.layer}>
-            <p className="font-serif text-xl italic text-[#60a5fa] sm:text-2xl">
+            <p className="font-serif text-xl italic text-primary-soft sm:text-2xl">
               {String(idx + 1).padStart(2, "0")} {layer.layer}
             </p>
             <p className="mt-2 text-base leading-relaxed text-[#d1d5db] sm:text-[17px]">

@@ -16,7 +16,7 @@ export function TechnicalExpertiseSection() {
       <div className="grid gap-14 lg:grid-cols-12 lg:items-start">
         {/* Left Sticky Context */}
         <div className="lg:sticky lg:top-28 lg:col-span-5">
-          <p className="mb-3 text-xs tracking-[0.22em] text-[#3b82f6] uppercase">
+          <p className="mb-3 text-xs tracking-[0.22em] text-primary uppercase">
             05 — Technical Skills
           </p>
           <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#f5f6fa] sm:text-5xl">
@@ -27,7 +27,7 @@ export function TechnicalExpertiseSection() {
             .
           </h2>
 
-          <div className="mt-10 border-l border-[#3b82f6]/60 pl-5">
+          <div className="mt-10 border-l border-primary/60 pl-5">
             <p className="text-xs font-medium tracking-wider text-[#8b92a1] uppercase sm:text-sm">
               Selected Domain
             </p>
@@ -61,7 +61,7 @@ export function TechnicalExpertiseSection() {
                       <span className="flex items-baseline gap-4">
                         <span
                           className={`font-serif text-base italic transition-colors ${
-                            active ? "text-[#3b82f6]" : "text-[#8b92a1]"
+                            active ? "text-primary" : "text-[#8b92a1]"
                           }`}
                         >
                           {String(idx + 1).padStart(2, "0")}
@@ -79,7 +79,7 @@ export function TechnicalExpertiseSection() {
 
                       <span
                         className={`hidden text-sm transition-colors sm:inline ${
-                          active ? "text-[#93c5fd]" : "text-[#8b92a1]"
+                          active ? "text-primary-light" : "text-[#8b92a1]"
                         }`}
                       >
                         {group.items.length} skills

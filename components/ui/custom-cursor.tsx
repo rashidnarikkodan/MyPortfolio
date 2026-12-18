@@ -194,7 +194,7 @@ export function CustomCursor() {
               height: `${sizePx}px`,
               opacity: 0,
             }}
-            className="fixed top-0 left-0 rounded-full bg-[#3b82f6] will-change-transform"
+            className="fixed top-0 left-0 rounded-full bg-primary will-change-transform"
           />
         );
       })}
@@ -206,7 +206,7 @@ export function CustomCursor() {
       >
         <div
           ref={pointDotRef}
-          className="h-[6px] w-[6px] rounded-full bg-[#3b82f6] shadow-[0_0_8px_rgba(59,130,246,0.75)] transition-transform duration-150"
+          className="h-[6px] w-[6px] rounded-full bg-primary shadow-[0_0_8px_rgba(139,92,246,0.75)] transition-transform duration-150"
         />
       </div>
     </div>

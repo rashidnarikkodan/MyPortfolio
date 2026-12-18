@@ -179,9 +179,20 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
 
   useEffect(() => {
     const handleOpen = () => setOpen(true);
+    const handleToggle = () => setOpen((prev) => !prev);
     window.addEventListener("open-portfolio-terminal", handleOpen);
-    return () => window.removeEventListener("open-portfolio-terminal", handleOpen);
+    window.addEventListener("toggle-portfolio-terminal", handleToggle);
+    return () => {
+      window.removeEventListener("open-portfolio-terminal", handleOpen);
+      window.removeEventListener("toggle-portfolio-terminal", handleToggle);
+    };
   }, []);
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("portfolio-terminal-state", { detail: { open } })
+    );
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -295,7 +306,7 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
       return;
     }
 
-    if (e.key === "Enter") {
+    if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       void runCommand(input);
     }
@@ -311,27 +322,43 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
+          transition={{ duration: 0.18 }}
           onClick={closeTerminal}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 sm:p-6"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-background/65 p-3 backdrop-blur-md sm:p-6"
         >
           <motion.div
-            initial={reducedMotion ? false : { y: 12, scale: 0.99, opacity: 0 }}
+            initial={reducedMotion ? false : { y: 14, scale: 0.985, opacity: 0 }}
             animate={{ y: 0, scale: 1, opacity: 1 }}
-            exit={reducedMotion ? undefined : { y: 8, scale: 0.99, opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            exit={reducedMotion ? undefined : { y: 10, scale: 0.985, opacity: 0 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => {
               e.stopPropagation();
               inputRef.current?.focus();
             }}
-            className="relative flex h-[82vh] w-full flex-col overflow-hidden rounded-lg border border-white/[0.11] bg-[#040406] p-5 font-mono text-sm leading-relaxed text-[#e5e7eb] shadow-[0_24px_80px_rgba(0,0,0,0.85)] sm:h-[76vh] sm:max-w-4xl sm:rounded-xl sm:p-8"
+            className="relative flex h-[85vh] w-full flex-col overflow-hidden rounded-2xl border border-white/[0.11] bg-[#07080d]/92 font-mono text-sm leading-relaxed text-[#e5e7eb] shadow-[0_32px_110px_rgba(0,0,0,0.92),0_0_0_1px_rgba(139,92,246,0.14)] backdrop-blur-2xl sm:h-[78vh] sm:max-w-4xl"
           >
+            {/* Minimal Session Hairline Header (No close X button, no decorative dots) */}
+            <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3 text-xs text-muted sm:px-8">
+              <span className="tracking-wide text-[#94a3b8]">
+                rashid@portfolio <span className="text-primary">/</span> interactive shell
+              </span>
+              <span className="hidden text-[11px] text-muted sm:inline">
+                type <span className="text-[#cbd5e1]">help</span> or press{" "}
+                <span className="text-[#cbd5e1]">Esc</span>
+              </span>
+            </div>
+
             {/* Output History + Active Prompt */}
-            <div className="flex-1 space-y-4 overflow-y-auto pr-2">
+            <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 text-[14px] sm:px-8 sm:py-7 sm:text-[15px]">
               <TerminalOutput entries={entries} promptLabel={PROMPT_LABEL} />
 
-              <div className="flex flex-wrap items-baseline gap-2.5">
-                <span className="shrink-0 text-[#3b82f6]">{PROMPT_LABEL}</span>
+              <div className="flex flex-wrap items-baseline gap-2.5 pt-1">
+                <span className="shrink-0 select-none">
+                  <span className="text-primary">rashid@portfolio</span>
+                  <span className="text-muted">:</span>
+                  <span className="text-primary-light">~</span>
+                  <span className="text-muted">$</span>
+                </span>
                 <input
                   ref={inputRef}
                   type="text"
@@ -347,13 +374,13 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
                   autoComplete="off"
                   autoCorrect="off"
                   aria-label="Terminal command input"
-                  className="terminal-input min-w-[12ch] flex-1 border-none bg-transparent text-sm text-[#f5f6fa] caret-[#3b82f6] outline-none"
+                  className="terminal-input min-w-[12ch] flex-1 border-none bg-transparent text-[14px] text-foreground caret-primary outline-none sm:text-[15px]"
                 />
               </div>
 
               {/* Contextual Autocomplete (Shown only while typing) */}
               {suggestions.length > 0 ? (
-                <div className="space-y-1 pt-1 text-xs">
+                <div className="space-y-0.5 border-t border-white/[0.06] pt-3 text-xs sm:text-[13px]">
                   {suggestions.map((item, idx) => {
                     const active = idx === suggestionIdx;
                     return (
@@ -366,16 +393,13 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
                           setInput(item.value);
                           inputRef.current?.focus();
                         }}
-                        className={`flex w-full items-baseline justify-between gap-4 py-0.5 text-left transition-colors ${
+                        className={`flex w-full items-baseline justify-between gap-4 border-l-2 px-3 py-1.5 text-left transition-colors ${
                           active
-                            ? "text-[#93c5fd]"
-                            : "text-[#6e7482] hover:text-[#d1d5db]"
+                            ? "border-primary bg-primary/[0.1] text-primary-light"
+                            : "border-transparent text-[#8b92a1] hover:text-[#e5e7eb]"
                         }`}
                       >
-                        <span>
-                          {active ? "› " : "  "}
-                          {item.value}
-                        </span>
+                        <span>{item.value}</span>
                         <span className="truncate text-[11px] text-[#6e7482]">
                           {item.hint}
                         </span>
@@ -388,10 +412,10 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
               <div ref={scrollEndRef} />
             </div>
 
-            {/* Quiet Mobile/Keyboard Hints */}
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6e7482]">
+            {/* Quiet Keyboard Footer */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] px-5 py-3 text-[11px] text-[#6e7482] sm:px-8">
               <span>Tab complete · ↑↓ history · Ctrl+L clear · Ctrl+C cancel</span>
-              <span>Esc or exit to close</span>
+              <span>Ctrl+Enter, Esc, or exit to close</span>
             </div>
           </motion.div>
         </motion.div>

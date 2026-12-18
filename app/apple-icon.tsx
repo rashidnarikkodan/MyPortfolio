@@ -19,7 +19,7 @@ export default function AppleIcon() {
           justifyContent: "center",
           backgroundColor: "#040406",
           backgroundImage:
-            "radial-gradient(circle at 75% 25%, rgba(59,130,246,0.35), transparent 60%)",
+            "radial-gradient(circle at 75% 25%, rgba(139,92,246,0.38), transparent 60%)",
           color: "#f5f6fa",
           fontSize: 82,
           fontWeight: 700,
@@ -28,7 +28,7 @@ export default function AppleIcon() {
         }}
       >
         R
-        <span style={{ color: "#3b82f6" }}>.</span>
+        <span style={{ color: "#8b5cf6" }}>.</span>
       </div>
     ),
     { ...size }

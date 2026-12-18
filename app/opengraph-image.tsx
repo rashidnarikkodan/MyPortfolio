@@ -22,7 +22,7 @@ export default function OpenGraphImage() {
           padding: "64px 72px",
           backgroundColor: "#040406",
           backgroundImage:
-            "radial-gradient(circle at 82% 24%, rgba(59,130,246,0.22), transparent 52%), radial-gradient(circle at 18% 85%, rgba(139,92,246,0.14), transparent 48%)",
+            "radial-gradient(circle at 82% 24%, rgba(139,92,246,0.24), transparent 52%), radial-gradient(circle at 18% 85%, rgba(168,85,247,0.16), transparent 48%)",
           color: "#f5f6fa",
           fontFamily: "sans-serif",
         }}
@@ -40,7 +40,7 @@ export default function OpenGraphImage() {
               fontSize: 18,
               letterSpacing: "0.22em",
               textTransform: "uppercase",
-              color: "#3b82f6",
+              color: "#8b5cf6",
             }}
           >
             {siteConfig.role}
@@ -108,7 +108,7 @@ export default function OpenGraphImage() {
           }}
         >
           <span>TypeScript · React · Next.js · Node.js · MongoDB · Redis · AWS</span>
-          <span style={{ color: "#3b82f6" }}>Architecture → Deployment</span>
+          <span style={{ color: "#a78bfa" }}>Architecture → Deployment</span>
         </div>
       </div>
     ),

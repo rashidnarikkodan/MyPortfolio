@@ -49,20 +49,20 @@ const FRAGMENT_SHADER = `
     float crest = smoothstep(0.32, 0.92, abs(f2));
     float contour = 1.0 - smoothstep(0.01, 0.055, abs(fract(f1 * 2.8) - 0.5));
 
-    vec3 abyss = vec3(0.015, 0.016, 0.024);
-    vec3 cobalt = vec3(0.231, 0.510, 0.965);
-    vec3 violet = vec3(0.486, 0.227, 0.929);
+    vec3 abyss = vec3(0.015, 0.015, 0.024);
+    vec3 amethyst = vec3(0.545, 0.361, 0.965);
+    vec3 orchid = vec3(0.659, 0.333, 0.969);
 
     // Shift color balance gently across scroll journey
     float colorShift = clamp(0.35 + f1 * 0.35 + u_scroll * 0.45, 0.0, 1.0);
-    vec3 accent = mix(cobalt, violet, colorShift);
+    vec3 accent = mix(amethyst, orchid, colorShift);
 
     float radialMask = 1.0 - smoothstep(0.2, 1.35, length(uv - vec2(0.55, 0.45)));
 
     vec3 color = abyss;
     color += accent * crest * (0.055 + aura * 0.075) * (0.4 + 0.6 * radialMask);
     color += accent * contour * (0.025 + aura * 0.05) * radialMask;
-    color += mix(cobalt, violet, 0.55) * aura * 0.06;
+    color += mix(amethyst, orchid, 0.55) * aura * 0.06;
 
     gl_FragColor = vec4(color, 1.0);
   }
@@ -230,10 +230,10 @@ export function ShaderBackground() {
     return (
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-20 bg-[#040406]"
+        className="pointer-events-none fixed inset-0 -z-20 bg-background"
         style={{
           backgroundImage:
-            "radial-gradient(ellipse 65% 55% at 62% 40%, rgba(59,130,246,0.12), transparent), radial-gradient(ellipse 45% 45% at 35% 75%, rgba(124,58,237,0.08), transparent)",
+            "radial-gradient(ellipse 65% 55% at 62% 40%, rgba(139,92,246,0.14), transparent), radial-gradient(ellipse 45% 45% at 35% 75%, rgba(168,85,247,0.1), transparent)",
         }}
       />
     );

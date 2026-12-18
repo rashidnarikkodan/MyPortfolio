@@ -44,7 +44,7 @@ export function ProjectsShowcase() {
     >
       {/* Editorial Section Header */}
       <div className="mb-16 max-w-2xl">
-        <p className="mb-3 text-xs tracking-[0.22em] text-[#3b82f6] uppercase">
+        <p className="mb-3 text-xs tracking-[0.22em] text-primary uppercase">
           02 — Selected Works
         </p>
         <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#f5f6fa] sm:text-5xl">
@@ -93,7 +93,7 @@ export function ProjectsShowcase() {
                 }`}
               >
                 <div className="flex items-baseline gap-4">
-                  <span className="font-serif text-3xl italic text-[#3b82f6]">
+                  <span className="font-serif text-3xl italic text-primary">
                     {project.index}
                   </span>
                   <span className="text-sm tracking-wide text-[#8b92a1]">
@@ -119,7 +119,7 @@ export function ProjectsShowcase() {
                 <ul className="mt-6 space-y-2.5 text-[15px] text-[#d1d5db] sm:text-base">
                   {project.highlights.slice(0, 5).map((highlight) => (
                     <li key={highlight} className="flex items-baseline gap-3">
-                      <span className="h-px w-3 shrink-0 bg-[#3b82f6]/70" />
+                      <span className="h-px w-3 shrink-0 bg-primary/70" />
                       <span>{highlight}</span>
                     </li>
                   ))}
@@ -138,7 +138,7 @@ export function ProjectsShowcase() {
                       className="editorial-link font-medium text-[#f5f6fa]"
                     >
                       <span>Read Case Study</span>
-                      <ArrowRight className="h-4 w-4 text-[#3b82f6]" aria-hidden="true" />
+                      <ArrowRight className="h-4 w-4 text-primary" aria-hidden="true" />
                     </Link>
                   </Magnetic>
 

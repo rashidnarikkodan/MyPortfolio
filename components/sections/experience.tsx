@@ -66,7 +66,7 @@ export function ExperienceSection() {
       className="relative w-full overflow-hidden px-6 py-24 sm:px-10 sm:py-32 lg:px-14 xl:px-20"
     >
       <div className="mb-20 max-w-3xl">
-        <p className="mb-3 text-xs tracking-[0.22em] text-[#3b82f6] uppercase">
+        <p className="mb-3 text-xs tracking-[0.22em] text-primary uppercase">
           03 — Professional Journey &amp; Education
         </p>
         <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#f5f6fa] sm:text-5xl">
@@ -100,8 +100,8 @@ export function ExperienceSection() {
           />
           <defs>
             <linearGradient id="journey-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#7c3aed" />
-              <stop offset="100%" stopColor="#3b82f6" />
+              <stop offset="0%" stopColor="#a855f7" />
+              <stop offset="100%" stopColor="#8b5cf6" />
             </linearGradient>
           </defs>
         </svg>
@@ -143,7 +143,7 @@ export function ExperienceSection() {
                       href={brototype.certificateUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="editorial-link text-sm font-medium text-[#93c5fd] hover:text-[#f5f6fa]"
+                      className="editorial-link text-sm font-medium text-primary-light hover:text-foreground"
                     >
                       <span>View Bootcamp Certificate</span>
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -166,13 +166,13 @@ export function ExperienceSection() {
             <div className="relative lg:col-span-7 lg:col-start-6">
               <span
                 aria-hidden="true"
-                className="font-display pointer-events-none block text-[clamp(4.5rem,12vw,9.5rem)] leading-[0.82] font-bold tracking-[-0.05em] text-[#3b82f6]/[0.09] select-none lg:text-right"
+                className="font-display pointer-events-none block text-[clamp(4.5rem,12vw,9.5rem)] leading-[0.82] font-bold tracking-[-0.05em] text-primary/[0.11] select-none lg:text-right"
               >
                 2026
               </span>
 
               <div className="relative -mt-6 sm:-mt-10">
-                <p className="text-xs font-medium tracking-[0.18em] text-[#60a5fa] uppercase sm:text-sm">
+                <p className="text-xs font-medium tracking-[0.18em] text-primary-soft uppercase sm:text-sm">
                   {ducbot.period} · {ducbot.employmentType}
                 </p>
 

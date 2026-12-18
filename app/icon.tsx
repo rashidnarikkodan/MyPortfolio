@@ -18,7 +18,7 @@ export default function Icon() {
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: "#040406",
-          border: "1px solid rgba(59,130,246,0.45)",
+          border: "1px solid rgba(139,92,246,0.48)",
           borderRadius: "10px",
           color: "#f5f6fa",
           fontSize: 22,
@@ -28,7 +28,7 @@ export default function Icon() {
         }}
       >
         R
-        <span style={{ color: "#3b82f6" }}>.</span>
+        <span style={{ color: "#8b5cf6" }}>.</span>
       </div>
     ),
     { ...size }

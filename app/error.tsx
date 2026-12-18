@@ -24,7 +24,7 @@ export default function GlobalError({
         onClick={reset}
         className="mt-6 inline-flex items-center gap-2 rounded-md border border-white/[0.14] bg-[#11131a] px-4 py-2 text-sm font-medium text-[#f4f5f7] transition-colors hover:border-white/30"
       >
-        <RotateCcw className="h-4 w-4 text-[#3b82f6]" aria-hidden="true" />
+        <RotateCcw className="h-4 w-4 text-primary" aria-hidden="true" />
         <span>Retry Render</span>
       </button>
     </div>

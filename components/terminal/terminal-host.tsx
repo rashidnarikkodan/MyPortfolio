@@ -15,18 +15,38 @@ export function openPortfolioTerminal() {
   window.dispatchEvent(new CustomEvent("open-portfolio-terminal"));
 }
 
+export function togglePortfolioTerminal() {
+  window.dispatchEvent(new CustomEvent("toggle-portfolio-terminal"));
+}
+
 export function PortfolioTerminalHost() {
   const [activated, setActivated] = useState(false);
 
   useEffect(() => {
-    const handleOpen = () => {
+    const activate = () => {
       setActivated(true);
     };
-    window.addEventListener("open-portfolio-terminal", handleOpen);
-    return () => {
-      window.removeEventListener("open-portfolio-terminal", handleOpen);
+
+    const handleGlobalShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        if (!activated) {
+          setActivated(true);
+        } else {
+          togglePortfolioTerminal();
+        }
+      }
     };
-  }, []);
+
+    window.addEventListener("open-portfolio-terminal", activate);
+    window.addEventListener("toggle-portfolio-terminal", activate);
+    window.addEventListener("keydown", handleGlobalShortcut);
+    return () => {
+      window.removeEventListener("open-portfolio-terminal", activate);
+      window.removeEventListener("toggle-portfolio-terminal", activate);
+      window.removeEventListener("keydown", handleGlobalShortcut);
+    };
+  }, [activated]);
 
   if (!activated) {
     return null;

@@ -35,7 +35,7 @@ export function WashQueueExplorer() {
       className="relative w-full px-6 py-24 sm:px-10 sm:py-32 lg:px-14 xl:px-20"
     >
       <div className="mb-14 max-w-3xl">
-        <p className="mb-3 text-xs tracking-[0.22em] text-[#3b82f6] uppercase">
+        <p className="mb-3 text-xs tracking-[0.22em] text-primary uppercase">
           04 — System Architecture · WashQueue
         </p>
         <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#f5f6fa] sm:text-5xl">
@@ -70,7 +70,7 @@ export function WashQueueExplorer() {
                 active ? "text-[#f5f6fa]" : "text-[#6e7482] hover:text-[#a1a7b3]"
               }`}
             >
-              <span className="mr-2 font-serif text-lg italic text-[#3b82f6]">
+              <span className="mr-2 font-serif text-lg italic text-primary">
                 {layer.index}
               </span>
               <span className="text-sm font-medium sm:text-base">{layer.title}</span>
@@ -78,7 +78,7 @@ export function WashQueueExplorer() {
                 <motion.span
                   layoutId="arch-tab-underline"
                   transition={{ type: "spring", stiffness: 360, damping: 32 }}
-                  className="absolute right-0 -bottom-[17px] left-0 h-[2px] bg-[#3b82f6]"
+                  className="absolute right-0 -bottom-[17px] left-0 h-[2px] bg-primary"
                 />
               ) : null}
             </button>
@@ -110,7 +110,7 @@ export function WashQueueExplorer() {
                 <div key={step.step} className="relative">
                   <span
                     aria-hidden="true"
-                    className="absolute top-2 -left-[29px] h-2 w-2 rounded-full bg-[#3b82f6]"
+                    className="absolute top-2 -left-[29px] h-2 w-2 rounded-full bg-primary"
                   />
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="text-sm font-semibold tracking-wide text-[#f5f6fa]">
@@ -155,7 +155,7 @@ export function WashQueueExplorer() {
                   {copiedSnippet ? (
                     <Check className="h-4 w-4 text-[#10b981]" aria-hidden="true" />
                   ) : (
-                    <Copy className="h-4 w-4 text-[#3b82f6]" aria-hidden="true" />
+                    <Copy className="h-4 w-4 text-primary" aria-hidden="true" />
                   )}
                 </button>
               </div>
