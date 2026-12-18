@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rashid Narikkodan — Immersive Engineering Portfolio
 
-## Getting Started
+> **"I build systems, not just interfaces."**
 
-First, run the development server:
+Next.js App Router portfolio crafted in the **MONOLITH / Spatial Editorial** direction—combining a procedural GLSL shader field, GSAP ScrollTrigger choreography, Lenis smooth scrolling, a custom point-and-tail cursor, and a modular interactive portfolio terminal backed by Next.js Route Handlers, Zod, and Resend.
+
+## Stack
+
+- **Framework:** Next.js 16 (App Router, Cache Components)
+- **Language:** TypeScript (strict)
+- **Graphics & Motion:** WebGL GLSL, GSAP + ScrollTrigger, Motion, Lenis
+- **Styling:** Tailwind CSS v4 (`Syne`, `Instrument Serif`, `Plus Jakarta Sans`, `JetBrains Mono`)
+- **Backend & Email:** Next.js Route Handlers, Zod v4, Resend
+- **Deployment:** Vercel
+
+## Key Features
+
+- **Minimal Header & Edge-Pinned Spatial Navigation:** Clean top-right terminal + `Index` triggers, right-edge vertical progress filament, and full-screen editorial curtain.
+- **Interactive Portfolio Terminal (`rashid@portfolio:~$`):** Modular command parser, registry, history, and contextual autocomplete (`home`, `projects`, `washqueue`, `venicara`, `burj-al-khaleej`, `architecture`, `experience`, `skills`, `whoami`, `resume`, `email`, `github`, `linkedin`, `help`, `clear`, `exit`).
+- **Dedicated Portrait Slot:** Renders your portrait automatically from `public/images/rashid.jpg` (or `NEXT_PUBLIC_PORTRAIT_URL`), falling back cleanly to a minimal architectural frame.
+- **Cinematic Project Showcases & WashQueue Architecture Blueprint:** Interactive previews for **WashQueue**, **Venicara**, and **Burj Al Khaleej**, plus WashQueue's 4-subsystem interactive data-flow and schema explorer.
+- **Validated Contact Endpoint (`POST /api/contact`):** Sliding-window rate limiting, honeypot & timing spam protection, Zod schema validation, and Resend delivery to `rashidnarikkodan20@gmail.com`.
+
+## Environment Variables
+
+Copy `.env.example` to `.env.local` and configure:
+
+- `RESEND_API_KEY` — Resend API key for email delivery.
+- `CONTACT_TO_EMAIL` — Destination email (`rashidnarikkodan20@gmail.com`).
+- `CONTACT_FROM_EMAIL` — Verified sender address for Resend.
+- `RATE_LIMIT_SALT` — Secret salt for hashing client IP addresses in rate limiting.
+- `NEXT_PUBLIC_SITE_URL` — Canonical site URL for metadata, `sitemap.xml`, and `robots.txt`.
+- `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_GITHUB_URL`, `NEXT_PUBLIC_LINKEDIN_URL`, `NEXT_PUBLIC_PORTRAIT_URL` — Public profile overrides.
+
+## Verification
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm exec tsc --noEmit
+pnpm lint
+pnpm build
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
