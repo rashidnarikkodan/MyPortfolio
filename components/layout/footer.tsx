@@ -1,7 +1,7 @@
 "use client";
 
 import { Terminal } from "lucide-react";
-import { openPortfolioTerminal } from "@/components/terminal/portfolio-terminal";
+import { openPortfolioTerminal } from "@/components/terminal/terminal-host";
 import { siteConfig } from "@/config/site";
 
 export function Footer() {

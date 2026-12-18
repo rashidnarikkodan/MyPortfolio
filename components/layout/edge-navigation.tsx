@@ -12,7 +12,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSmoothScroll } from "@/components/providers/smooth-scroll-provider";
-import { openPortfolioTerminal } from "@/components/terminal/portfolio-terminal";
+import { openPortfolioTerminal } from "@/components/terminal/terminal-host";
 import { Magnetic } from "@/components/ui/magnetic";
 import { siteConfig } from "@/config/site";
 import { mainProjects } from "@/data/projects";

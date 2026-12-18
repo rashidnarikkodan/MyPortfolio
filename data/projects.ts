@@ -75,18 +75,6 @@ export interface ProjectCaseStudy {
   }[];
 }
 
-export interface MiniProject {
-  slug: string;
-  name: string;
-  category: string;
-  summary: string;
-  technologies: string[];
-  links: {
-    live?: string;
-    github?: string;
-  };
-}
-
 /**
  * MAIN PROJECTS (Mirrors Resume "MAIN PROJECTS")
  */
@@ -825,10 +813,6 @@ export const projects: ProjectCaseStudy[] = [
   ...featuredMiniCaseStudies,
   burjCaseStudy,
 ];
-
-export const showcaseProjects: ProjectCaseStudy[] = projects;
-
-export const miniProjects: MiniProject[] = [];
 
 export function getProjectBySlug(slug: string): ProjectCaseStudy | undefined {
   return projects.find((project) => project.slug === slug);

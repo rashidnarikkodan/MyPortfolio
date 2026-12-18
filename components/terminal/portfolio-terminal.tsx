@@ -24,18 +24,14 @@ const WELCOME_ENTRY: TerminalEntry = {
   ],
 };
 
-export function openPortfolioTerminal() {
-  window.dispatchEvent(new CustomEvent("open-portfolio-terminal"));
-}
-
-export function PortfolioTerminal() {
+export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const isHome = pathname === "/";
   const reducedMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
 
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const [input, setInput] = useState("");
   const [entries, setEntries] = useState<TerminalEntry[]>([WELCOME_ENTRY]);
   const [commandHistory, setCommandHistory] = useState<string[]>([]);

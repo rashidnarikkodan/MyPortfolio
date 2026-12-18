@@ -145,12 +145,24 @@ export function ShaderBackground() {
     const pointerTarget = { x: 0.58, y: 0.52 };
     const pointerCurrent = { x: 0.58, y: 0.52 };
     let scrollProgress = 0;
+    let maxScroll = 1;
+    let rafId = 0;
+    const start = performance.now();
+
+    const updateMaxScroll = () => {
+      maxScroll = Math.max(
+        document.documentElement.scrollHeight - window.innerHeight,
+        1
+      );
+      scrollProgress = window.scrollY / maxScroll;
+    };
 
     const handleResize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
+      updateMaxScroll();
     };
 
     const handlePointer = (e: PointerEvent) => {
@@ -159,45 +171,54 @@ export function ShaderBackground() {
     };
 
     const handleScroll = () => {
-      const maxScroll = Math.max(
-        document.documentElement.scrollHeight - window.innerHeight,
-        1
-      );
       scrollProgress = window.scrollY / maxScroll;
     };
 
+    const render = (now: number) => {
+      if (document.hidden) {
+        rafId = 0;
+        return;
+      }
+
+      pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.05;
+      pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.05;
+
+      gl.uniform2f(resLoc, canvas.width, canvas.height);
+      gl.uniform2f(ptrLoc, pointerCurrent.x, pointerCurrent.y);
+      gl.uniform1f(timeLoc, (now - start) * 0.001);
+      gl.uniform1f(scrollLoc, scrollProgress);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+      rafId = window.requestAnimationFrame(render);
+    };
+
+    const handleVisibility = () => {
+      if (!document.hidden && rafId === 0) {
+        rafId = window.requestAnimationFrame(render);
+      }
+    };
+
     handleResize();
-    handleScroll();
+
+    const resizeObserver = new ResizeObserver(updateMaxScroll);
+    resizeObserver.observe(document.documentElement);
 
     window.addEventListener("resize", handleResize);
     window.addEventListener("pointermove", handlePointer, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibility);
 
-    let rafId = 0;
-    const start = performance.now();
-
-    const render = (now: number) => {
-      if (!document.hidden) {
-        pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.05;
-        pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.05;
-
-        gl.uniform2f(resLoc, canvas.width, canvas.height);
-        gl.uniform2f(ptrLoc, pointerCurrent.x, pointerCurrent.y);
-        gl.uniform1f(timeLoc, (now - start) * 0.001);
-        gl.uniform1f(scrollLoc, scrollProgress);
-
-        gl.drawArrays(gl.TRIANGLES, 0, 6);
-      }
+    if (!document.hidden) {
       rafId = window.requestAnimationFrame(render);
-    };
-
-    rafId = window.requestAnimationFrame(render);
+    }
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("pointermove", handlePointer);
       window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("visibilitychange", handleVisibility);
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
       gl.deleteShader(vs);

@@ -71,8 +71,8 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
 
       if (portraitWrapRef.current) {
         gsap.to(portraitWrapRef.current, {
-          y: 40,
-          opacity: 0.18,
+          y: 36,
+          opacity: 0.45,
           ease: "none",
           scrollTrigger: {
             trigger: sectionRef.current,
