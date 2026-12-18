@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AboutSection } from "@/components/sections/about";
 import { ContactSection } from "@/components/sections/contact";
 import { ExperienceSection } from "@/components/sections/experience";
@@ -8,7 +9,7 @@ import { TechnicalExpertiseSection } from "@/components/sections/technical-exper
 import { WashQueueExplorer } from "@/components/sections/washqueue-explorer";
 import { siteConfig } from "@/config/site";
 import { projects } from "@/data/projects";
-import { resolvePortraitSource } from "@/lib/utils/portrait";
+import { resolvePortraitSources } from "@/lib/utils/portrait";
 
 export const metadata: Metadata = {
   alternates: {
@@ -17,7 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const portraitSrc = resolvePortraitSource();
+  const portrait = resolvePortraitSources();
 
   const homeJsonLd = {
     "@context": "https://schema.org",
@@ -55,13 +56,23 @@ export default function HomePage() {
           __html: JSON.stringify(homeJsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <HeroSection portraitSrc={portraitSrc} />
-      <ProjectsShowcase />
-      <ExperienceSection />
-      <WashQueueExplorer />
-      <TechnicalExpertiseSection />
+      <HeroSection portrait={portrait} />
+      <Suspense>
+        <ProjectsShowcase />
+      </Suspense>
+      <Suspense>
+        <ExperienceSection />
+      </Suspense>
+      <Suspense>
+        <WashQueueExplorer />
+      </Suspense>
+      <Suspense>
+        <TechnicalExpertiseSection />
+      </Suspense>
       <AboutSection />
-      <ContactSection />
+      <Suspense>
+        <ContactSection />
+      </Suspense>
     </>
   );
 }

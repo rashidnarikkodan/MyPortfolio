@@ -29,7 +29,7 @@ export function TerminalOutput({ entries, promptLabel }: TerminalOutputProps) {
               <span className="text-[#f5f6fa]">
                 {entry.command}
                 {entry.isInterrupt ? (
-                  <span className="text-[#6e7482]">^C</span>
+                  <span className="text-muted">^C</span>
                 ) : null}
               </span>
             </div>
@@ -44,7 +44,7 @@ export function TerminalOutput({ entries, promptLabel }: TerminalOutputProps) {
                 >
                   <div className="flex flex-wrap items-baseline gap-3">
                     {line.label ? (
-                      <span className="min-w-[9.5rem] text-[#6e7482]">
+                      <span className="min-w-[9.5rem] text-muted">
                         {line.label}
                       </span>
                     ) : null}

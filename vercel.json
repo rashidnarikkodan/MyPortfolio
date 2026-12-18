@@ -16,7 +16,7 @@
       ]
     },
     {
-      "source": "/(sitemap.xml|robots.txt|manifest.webmanifest|llms.txt)",
+      "source": "/(sitemap.xml|robots.txt|manifest.webmanifest|llms.txt|llms-full.txt)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -26,6 +26,12 @@ export function ContactSection() {
       external: false,
     },
     {
+      label: "WhatsApp",
+      value: siteConfig.phone,
+      href: siteConfig.whatsapp,
+      external: true,
+    },
+    {
       label: "GitHub",
       value: "github.com/rashidnarikkodan",
       href: siteConfig.github,
@@ -35,6 +41,18 @@ export function ContactSection() {
       label: "LinkedIn",
       value: "linkedin.com/in/rashidnarikkodan",
       href: siteConfig.linkedin,
+      external: true,
+    },
+    {
+      label: "X",
+      value: "@rashidnarikodan",
+      href: siteConfig.x,
+      external: true,
+    },
+    {
+      label: "Instagram",
+      value: "@rashid_narikkodan",
+      href: siteConfig.instagram,
       external: true,
     },
     {
@@ -54,6 +72,7 @@ export function ContactSection() {
   return (
     <section
       id="contact"
+      aria-labelledby="contact-heading"
       className="relative w-full px-6 pt-24 pb-16 sm:px-10 sm:pt-32 sm:pb-24 lg:px-14 lg:pr-24 xl:px-20 xl:pr-28"
     >
       <div className="grid items-end gap-16 lg:grid-cols-12">
@@ -64,6 +83,7 @@ export function ContactSection() {
           </p>
 
           <h2
+            id="contact-heading"
             data-cursor="editorial"
             className="font-display text-4xl leading-[0.98] font-semibold tracking-[-0.035em] text-[#f5f6fa] sm:text-6xl lg:text-[4.25rem]"
           >

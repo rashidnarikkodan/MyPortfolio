@@ -12,7 +12,15 @@ export function Footer() {
           <span>© 2026 {siteConfig.name}</span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a
+            href={siteConfig.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-[#f5f6fa]"
+          >
+            WhatsApp
+          </a>
           <a
             href={siteConfig.github}
             target="_blank"
@@ -28,6 +36,22 @@ export function Footer() {
             className="transition-colors hover:text-[#f5f6fa]"
           >
             LinkedIn
+          </a>
+          <a
+            href={siteConfig.x}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-[#f5f6fa]"
+          >
+            X
+          </a>
+          <a
+            href={siteConfig.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-[#f5f6fa]"
+          >
+            Instagram
           </a>
           <a
             href={siteConfig.leetcode}

@@ -2,10 +2,30 @@
 
 import { ArrowUpRight, Monitor, RotateCw, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { ProjectCaseStudy, ProjectPreviewKind } from "@/data/projects";
+import type { ProjectPreviewKind } from "@/data/projects";
+
+export interface SystemPreviewProject {
+  slug: string;
+  name: string;
+  category: string;
+  status: string;
+  technologies: string[];
+  links: {
+    live?: string;
+  };
+  previewKind?: ProjectPreviewKind;
+  iframeDefault?: boolean;
+  previewModules?: {
+    kind: ProjectPreviewKind;
+  }[];
+  architectureLayers: {
+    layer: string;
+    responsibility: string;
+  }[];
+}
 
 interface SystemPreviewProps {
-  project: ProjectCaseStudy;
+  project: SystemPreviewProject;
 }
 
 export function SystemPreview({ project }: SystemPreviewProps) {
@@ -40,7 +60,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
           observer.disconnect();
         }
       },
-      { rootMargin: "200px" }
+      { rootMargin: "40px", threshold: 0.05 }
     );
 
     observer.observe(el);
@@ -58,6 +78,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
           <div className="flex items-center gap-4">
             <button
               type="button"
+              aria-pressed={true}
               onClick={() => setMode("live")}
               className="border-b border-primary pb-0.5 text-foreground"
             >
@@ -65,6 +86,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
             </button>
             <button
               type="button"
+              aria-pressed={false}
               onClick={() => setMode("system")}
               className="pb-0.5 text-[#8b92a1] transition-colors hover:text-[#f5f6fa]"
             >
@@ -75,6 +97,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
           <div className="flex items-center gap-3 text-[#8b92a1]">
             <button
               type="button"
+              aria-pressed={viewport === "desktop"}
               onClick={() => setViewport("desktop")}
               aria-label="Desktop preview width"
               className={`transition-colors ${
@@ -85,6 +108,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
             </button>
             <button
               type="button"
+              aria-pressed={viewport === "mobile"}
               onClick={() => setViewport("mobile")}
               aria-label="Mobile preview width"
               className={`transition-colors ${
@@ -121,7 +145,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
           {!frameLoaded ? (
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 text-xs text-[#8b92a1]">
               <span>Loading {liveUrl.replace(/^https?:\/\//, "")}...</span>
-              <span className="text-[11px] text-[#6e7482]">
+              <span className="text-[11px] text-muted">
                 If blocked by frame headers, use Open above.
               </span>
             </div>
@@ -152,6 +176,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
     <div className="flex items-center gap-5 text-sm">
       <button
         type="button"
+        aria-pressed={false}
         onClick={() => setMode("live")}
         className="pb-0.5 text-[#9ca3af] transition-colors hover:text-[#f5f6fa]"
       >
@@ -159,6 +184,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
       </button>
       <button
         type="button"
+        aria-pressed={true}
         onClick={() => setMode("system")}
         className="border-b border-primary pb-0.5 text-foreground"
       >
@@ -229,6 +255,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
                 <button
                   key={stage.key}
                   type="button"
+                  aria-pressed={washStage === stage.key}
                   onClick={() => setWashStage(stage.key)}
                   className={`border-b pb-1 transition-colors ${
                     washStage === stage.key
@@ -365,6 +392,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
             <div className="flex items-center gap-4">
               <button
                 type="button"
+                aria-pressed={locale === "en"}
                 onClick={() => setLocale("en")}
                 className={`border-b pb-1 transition-colors ${
                   locale === "en"
@@ -376,6 +404,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
               </button>
               <button
                 type="button"
+                aria-pressed={locale === "ar"}
                 onClick={() => setLocale("ar")}
                 className={`border-b pb-1 transition-colors ${
                   locale === "ar"
@@ -409,6 +438,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
           <div className="flex items-center gap-5">
             <button
               type="button"
+              aria-pressed={rbacRole === "customer"}
               onClick={() => setRbacRole("customer")}
               className={
                 rbacRole === "customer" ? "text-[#f5f6fa]" : "text-[#8b92a1]"
@@ -418,6 +448,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
             </button>
             <button
               type="button"
+              aria-pressed={rbacRole === "admin"}
               onClick={() => setRbacRole("admin")}
               className={
                 rbacRole === "admin" ? "text-primary" : "text-[#8b92a1]"

@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSmoothScroll } from "@/components/providers/smooth-scroll-provider";
@@ -28,7 +27,6 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
   const router = useRouter();
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const reducedMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
 
   const [open, setOpen] = useState(initialOpen);
@@ -312,114 +310,125 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
     }
   };
 
+  if (!open) {
+    return null;
+  }
+
+  const activeSuggestionId =
+    suggestions.length > 0 ? `terminal-suggestion-${suggestionIdx}` : undefined;
+
   return (
-    <AnimatePresence>
-      {open ? (
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Portfolio terminal"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          onClick={closeTerminal}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-background/65 p-3 backdrop-blur-md sm:p-6"
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Portfolio terminal"
+      onClick={closeTerminal}
+      className="animate-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-background/65 p-3 backdrop-blur-md sm:p-6"
+    >
+      <div
+        onClick={(e) => {
+          e.stopPropagation();
+          inputRef.current?.focus();
+        }}
+        className="animate-modal-surface relative flex h-[85vh] w-full flex-col overflow-hidden rounded-2xl border border-white/[0.11] bg-[#07080d]/92 font-mono text-sm leading-relaxed text-[#e5e7eb] shadow-[0_32px_110px_rgba(0,0,0,0.92),0_0_0_1px_rgba(139,92,246,0.14)] backdrop-blur-2xl sm:h-[78vh] sm:max-w-4xl"
+      >
+        {/* Minimal Session Hairline Header (No close X button, no decorative dots) */}
+        <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3 text-xs text-muted sm:px-8">
+          <span className="tracking-wide text-[#94a3b8]">
+            rashid@portfolio <span className="text-primary">/</span> interactive shell
+          </span>
+          <span className="hidden text-[11px] text-muted sm:inline">
+            type <span className="text-[#cbd5e1]">help</span> or press{" "}
+            <span className="text-[#cbd5e1]">Esc</span>
+          </span>
+        </div>
+
+        {/* Output History + Active Prompt */}
+        <div
+          aria-live="polite"
+          className="flex-1 space-y-5 overflow-y-auto px-5 py-5 text-[14px] sm:px-8 sm:py-7 sm:text-[15px]"
         >
-          <motion.div
-            initial={reducedMotion ? false : { y: 14, scale: 0.985, opacity: 0 }}
-            animate={{ y: 0, scale: 1, opacity: 1 }}
-            exit={reducedMotion ? undefined : { y: 10, scale: 0.985, opacity: 0 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            onClick={(e) => {
-              e.stopPropagation();
-              inputRef.current?.focus();
-            }}
-            className="relative flex h-[85vh] w-full flex-col overflow-hidden rounded-2xl border border-white/[0.11] bg-[#07080d]/92 font-mono text-sm leading-relaxed text-[#e5e7eb] shadow-[0_32px_110px_rgba(0,0,0,0.92),0_0_0_1px_rgba(139,92,246,0.14)] backdrop-blur-2xl sm:h-[78vh] sm:max-w-4xl"
-          >
-            {/* Minimal Session Hairline Header (No close X button, no decorative dots) */}
-            <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3 text-xs text-muted sm:px-8">
-              <span className="tracking-wide text-[#94a3b8]">
-                rashid@portfolio <span className="text-primary">/</span> interactive shell
-              </span>
-              <span className="hidden text-[11px] text-muted sm:inline">
-                type <span className="text-[#cbd5e1]">help</span> or press{" "}
-                <span className="text-[#cbd5e1]">Esc</span>
-              </span>
+          <TerminalOutput entries={entries} promptLabel={PROMPT_LABEL} />
+
+          <div className="flex flex-wrap items-baseline gap-2.5 pt-1">
+            <span className="shrink-0 select-none">
+              <span className="text-primary">rashid@portfolio</span>
+              <span className="text-muted">:</span>
+              <span className="text-primary-light">~</span>
+              <span className="text-muted">$</span>
+            </span>
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => {
+                setInput(e.target.value);
+                setHistoryCursor(-1);
+                setSuggestionIdx(0);
+              }}
+              onKeyDown={handleInputKeyDown}
+              spellCheck={false}
+              autoCapitalize="off"
+              autoComplete="off"
+              autoCorrect="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={suggestions.length > 0}
+              aria-controls={suggestions.length > 0 ? "terminal-suggestions" : undefined}
+              aria-activedescendant={activeSuggestionId}
+              aria-label="Terminal command input"
+              className="terminal-input min-w-[12ch] flex-1 border-none bg-transparent text-[14px] text-foreground caret-primary outline-none sm:text-[15px]"
+            />
+          </div>
+
+          {/* Contextual Autocomplete (Shown only while typing) */}
+          {suggestions.length > 0 ? (
+            <div
+              id="terminal-suggestions"
+              role="listbox"
+              aria-label="Command suggestions"
+              className="space-y-0.5 border-t border-white/[0.06] pt-3 text-xs sm:text-[13px]"
+            >
+              {suggestions.map((item, idx) => {
+                const active = idx === suggestionIdx;
+                return (
+                  <button
+                    key={item.value}
+                    id={`terminal-suggestion-${idx}`}
+                    type="button"
+                    role="option"
+                    aria-selected={active}
+                    onMouseEnter={() => setSuggestionIdx(idx)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setInput(item.value);
+                      inputRef.current?.focus();
+                    }}
+                    className={`flex w-full items-baseline justify-between gap-4 border-l-2 px-3 py-1.5 text-left transition-colors ${
+                      active
+                        ? "border-primary bg-primary/[0.1] text-primary-light"
+                        : "border-transparent text-[#8b92a1] hover:text-[#e5e7eb]"
+                    }`}
+                  >
+                    <span>{item.value}</span>
+                    <span className="truncate text-[11px] text-muted">
+                      {item.hint}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+          ) : null}
 
-            {/* Output History + Active Prompt */}
-            <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 text-[14px] sm:px-8 sm:py-7 sm:text-[15px]">
-              <TerminalOutput entries={entries} promptLabel={PROMPT_LABEL} />
+          <div ref={scrollEndRef} />
+        </div>
 
-              <div className="flex flex-wrap items-baseline gap-2.5 pt-1">
-                <span className="shrink-0 select-none">
-                  <span className="text-primary">rashid@portfolio</span>
-                  <span className="text-muted">:</span>
-                  <span className="text-primary-light">~</span>
-                  <span className="text-muted">$</span>
-                </span>
-                <input
-                  ref={inputRef}
-                  type="text"
-                  value={input}
-                  onChange={(e) => {
-                    setInput(e.target.value);
-                    setHistoryCursor(-1);
-                    setSuggestionIdx(0);
-                  }}
-                  onKeyDown={handleInputKeyDown}
-                  spellCheck={false}
-                  autoCapitalize="off"
-                  autoComplete="off"
-                  autoCorrect="off"
-                  aria-label="Terminal command input"
-                  className="terminal-input min-w-[12ch] flex-1 border-none bg-transparent text-[14px] text-foreground caret-primary outline-none sm:text-[15px]"
-                />
-              </div>
-
-              {/* Contextual Autocomplete (Shown only while typing) */}
-              {suggestions.length > 0 ? (
-                <div className="space-y-0.5 border-t border-white/[0.06] pt-3 text-xs sm:text-[13px]">
-                  {suggestions.map((item, idx) => {
-                    const active = idx === suggestionIdx;
-                    return (
-                      <button
-                        key={item.value}
-                        type="button"
-                        onMouseEnter={() => setSuggestionIdx(idx)}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setInput(item.value);
-                          inputRef.current?.focus();
-                        }}
-                        className={`flex w-full items-baseline justify-between gap-4 border-l-2 px-3 py-1.5 text-left transition-colors ${
-                          active
-                            ? "border-primary bg-primary/[0.1] text-primary-light"
-                            : "border-transparent text-[#8b92a1] hover:text-[#e5e7eb]"
-                        }`}
-                      >
-                        <span>{item.value}</span>
-                        <span className="truncate text-[11px] text-[#6e7482]">
-                          {item.hint}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-
-              <div ref={scrollEndRef} />
-            </div>
-
-            {/* Quiet Keyboard Footer */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] px-5 py-3 text-[11px] text-[#6e7482] sm:px-8">
-              <span>Tab complete · ↑↓ history · Ctrl+L clear · Ctrl+C cancel</span>
-              <span>Ctrl+Enter, Esc, or exit to close</span>
-            </div>
-          </motion.div>
-        </motion.div>
-      ) : null}
-    </AnimatePresence>
+        {/* Quiet Keyboard Footer */}
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] px-5 py-3 text-[11px] text-muted sm:px-8">
+          <span>Tab complete · ↑↓ history · Ctrl+L clear · Ctrl+C cancel</span>
+          <span>Ctrl+Enter, Esc, or exit to close</span>
+        </div>
+      </div>
+    </div>
   );
 }

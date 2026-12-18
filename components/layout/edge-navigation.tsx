@@ -1,10 +1,9 @@
 "use client";
 
 import { SquareTerminal } from "lucide-react";
-import { motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSmoothScroll } from "@/components/providers/smooth-scroll-provider";
 import { togglePortfolioTerminal } from "@/components/terminal/terminal-host";
 
@@ -21,19 +20,12 @@ const CHAPTERS = [
 export function EdgeNavigation() {
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const reducedMotion = useReducedMotion();
   const { scrollTo } = useSmoothScroll();
 
   const [activeId, setActiveId] = useState("hero");
   const [railHovered, setRailHovered] = useState(false);
   const [terminalOpen, setTerminalOpen] = useState(false);
-
-  const { scrollYProgress } = useScroll();
-  const scaleY = useSpring(scrollYProgress, {
-    stiffness: 160,
-    damping: 26,
-    restDelta: 0.001,
-  });
+  const barRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onTerminalState = (event: Event) => {
@@ -69,7 +61,46 @@ export function EdgeNavigation() {
       observers.push(observer);
     }
 
+    let maxScroll = 1;
+    let rafId = 0;
+
+    const updateMaxScroll = () => {
+      maxScroll = Math.max(
+        document.documentElement.scrollHeight - window.innerHeight,
+        1
+      );
+    };
+
+    const updateBar = () => {
+      rafId = 0;
+      if (!barRef.current) return;
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      barRef.current.style.transform = `scaleY(${progress.toFixed(4)})`;
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(updateBar);
+      }
+    };
+
+    updateMaxScroll();
+    updateBar();
+
+    const resizeObserver = new ResizeObserver(() => {
+      updateMaxScroll();
+      scheduleUpdate();
+    });
+    resizeObserver.observe(document.documentElement);
+
+    window.addEventListener("resize", updateMaxScroll);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+
     return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updateMaxScroll);
+      window.removeEventListener("scroll", scheduleUpdate);
       for (const observer of observers) observer.disconnect();
     };
   }, [isHome]);
@@ -83,16 +114,19 @@ export function EdgeNavigation() {
 
   return (
     <>
-      {/* Top-Right Terminal On/Off Toggle (Always accessible in corner above blurred backdrop) */}
-      <div className="no-print fixed top-4 right-4 z-[90] sm:top-6 sm:right-6">
+      {/* Top-Right Terminal On/Off Toggle */}
+      <header
+        aria-label="Site controls"
+        className="no-print fixed top-4 right-4 z-[90] sm:top-6 sm:right-6"
+      >
         <button
           type="button"
           onClick={togglePortfolioTerminal}
           aria-pressed={terminalOpen}
           aria-label={
             terminalOpen
-              ? "Turn off portfolio terminal"
-              : "Turn on portfolio terminal"
+              ? "Close portfolio terminal (Ctrl+Enter)"
+              : "Open portfolio terminal (Ctrl+Enter)"
           }
           title={
             terminalOpen
@@ -111,12 +145,12 @@ export function EdgeNavigation() {
             aria-hidden="true"
           />
         </button>
-      </div>
+      </header>
 
       {/* Right-Edge Vertical Spatial Progress Filament */}
       {isHome ? (
         <nav
-          aria-label="Chapter progress navigation"
+          aria-label="Section progress navigation"
           onMouseEnter={() => setRailHovered(true)}
           onMouseLeave={() => setRailHovered(false)}
           className="no-print fixed top-1/2 right-6 z-40 hidden -translate-y-1/2 items-center gap-4 lg:flex xl:right-10"
@@ -128,6 +162,7 @@ export function EdgeNavigation() {
                 <li key={ch.id}>
                   <Link
                     href={ch.href}
+                    aria-current={active ? "location" : undefined}
                     onClick={(e) => handleNav(e, ch.href)}
                     className="group flex items-center gap-3 py-0.5"
                   >
@@ -145,6 +180,7 @@ export function EdgeNavigation() {
                       {ch.label}
                     </span>
                     <span
+                      aria-hidden="true"
                       className={`block transition-all duration-300 ${
                         active
                           ? "h-[2px] w-6 bg-primary shadow-[0_0_10px_rgba(139,92,246,0.8)]"
@@ -161,9 +197,10 @@ export function EdgeNavigation() {
             aria-hidden="true"
             className="relative h-44 w-[2px] overflow-hidden bg-white/[0.12]"
           >
-            <motion.div
-              style={{ scaleY: reducedMotion ? 1 : scaleY }}
-              className="h-full w-full origin-top bg-gradient-to-b from-primary via-secondary to-secondary-deep"
+            <div
+              ref={barRef}
+              style={{ transform: "scaleY(0)" }}
+              className="h-full w-full origin-top bg-gradient-to-b from-primary via-secondary to-secondary-deep will-change-transform"
             />
           </div>
         </nav>

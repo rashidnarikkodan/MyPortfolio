@@ -1,12 +1,12 @@
-"use client";
+import type { PortraitSources } from "@/lib/utils/portrait";
 
 interface IdentityPortraitProps {
-  portraitSrc: string | null;
+  portrait: PortraitSources | null;
   name: string;
 }
 
-export function IdentityPortrait({ portraitSrc, name }: IdentityPortraitProps) {
-  if (!portraitSrc) {
+export function IdentityPortrait({ portrait, name }: IdentityPortraitProps) {
+  if (!portrait) {
     return null;
   }
 
@@ -15,16 +15,25 @@ export function IdentityPortrait({ portraitSrc, name }: IdentityPortraitProps) {
       aria-hidden="true"
       className="pointer-events-none relative h-full w-full overflow-hidden select-none"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={portraitSrc}
-        alt={name}
-        loading="eager"
-        decoding="sync"
-        fetchPriority="high"
-        draggable={false}
-        className="h-full w-full object-cover object-top"
-      />
+      <picture className="block h-full w-full">
+        {portrait.avifSrc ? (
+          <source srcSet={portrait.avifSrc} type="image/avif" />
+        ) : null}
+        {portrait.webpSrc ? (
+          <source srcSet={portrait.webpSrc} type="image/webp" />
+        ) : null}
+        <img
+          src={portrait.src}
+          alt={name}
+          width={portrait.width}
+          height={portrait.height}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          draggable={false}
+          className="h-full w-full object-cover object-top"
+        />
+      </picture>
 
       {/* Edge-only fade into #040406 void so foreground typography stays sharp without dimming portrait detail */}
       <div

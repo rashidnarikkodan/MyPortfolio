@@ -110,175 +110,227 @@ export function ShaderBackground() {
       return () => window.cancelAnimationFrame(raf);
     }
 
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    let cancelled = false;
+    let teardown: (() => void) | undefined;
 
-    const gl = canvas.getContext("webgl", {
-      alpha: false,
-      antialias: false,
-      powerPreference: "low-power",
-    });
+    const initWebGL = () => {
+      if (cancelled) return;
 
-    if (!gl) {
-      const raf = window.requestAnimationFrame(() => setFallback(true));
-      return () => window.cancelAnimationFrame(raf);
-    }
+      const canvas = canvasRef.current;
+      if (!canvas) return;
 
-    function compile(type: number, source: string) {
-      if (!gl) return null;
-      const shader = gl.createShader(type);
-      if (!shader) return null;
-      gl.shaderSource(shader, source);
-      gl.compileShader(shader);
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        gl.deleteShader(shader);
-        return null;
-      }
-      return shader;
-    }
+      const gl = canvas.getContext("webgl", {
+        alpha: false,
+        antialias: false,
+        powerPreference: "low-power",
+      });
 
-    const vs = compile(gl.VERTEX_SHADER, VERTEX_SHADER);
-    const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-    if (!vs || !fs) {
-      const raf = window.requestAnimationFrame(() => setFallback(true));
-      return () => window.cancelAnimationFrame(raf);
-    }
-
-    const program = gl.createProgram();
-    if (!program) return;
-    gl.attachShader(program, vs);
-    gl.attachShader(program, fs);
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      const raf = window.requestAnimationFrame(() => setFallback(true));
-      return () => window.cancelAnimationFrame(raf);
-    }
-
-    gl.useProgram(program);
-
-    const buffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-      gl.STATIC_DRAW
-    );
-
-    const posLoc = gl.getAttribLocation(program, "a_position");
-    gl.enableVertexAttribArray(posLoc);
-    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-    const resLoc = gl.getUniformLocation(program, "u_resolution");
-    const ptrLoc = gl.getUniformLocation(program, "u_pointer");
-    const timeLoc = gl.getUniformLocation(program, "u_time");
-    const scrollLoc = gl.getUniformLocation(program, "u_scroll");
-    const ripplesLoc =
-      gl.getUniformLocation(program, "u_ripples[0]") ??
-      gl.getUniformLocation(program, "u_ripples");
-
-    const pointerTarget = { x: 0.58, y: 0.52 };
-    const pointerCurrent = { x: 0.58, y: 0.52 };
-    const rippleData = new Float32Array(MAX_RIPPLES * 4);
-    let rippleCursor = 0;
-    let scrollProgress = 0;
-    let maxScroll = 1;
-    let rafId = 0;
-    const start = performance.now();
-
-    const updateMaxScroll = () => {
-      maxScroll = Math.max(
-        document.documentElement.scrollHeight - window.innerHeight,
-        1
-      );
-      scrollProgress = window.scrollY / maxScroll;
-    };
-
-    const handleResize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      updateMaxScroll();
-    };
-
-    const handlePointer = (e: PointerEvent) => {
-      pointerTarget.x = e.clientX / Math.max(window.innerWidth, 1);
-      pointerTarget.y = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
-    };
-
-    const handlePointerDown = (e: PointerEvent) => {
-      const elapsedSec = (performance.now() - start) * 0.001;
-      const offset = rippleCursor * 4;
-      rippleData[offset] = e.clientX / Math.max(window.innerWidth, 1);
-      rippleData[offset + 1] = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
-      rippleData[offset + 2] = elapsedSec;
-      rippleData[offset + 3] = 1;
-      rippleCursor = (rippleCursor + 1) % MAX_RIPPLES;
-    };
-
-    const handleScroll = () => {
-      scrollProgress = window.scrollY / maxScroll;
-    };
-
-    const render = (now: number) => {
-      if (document.hidden) {
-        rafId = 0;
+      if (!gl) {
+        setFallback(true);
         return;
       }
 
-      pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.05;
-      pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.05;
-
-      gl.uniform2f(resLoc, canvas.width, canvas.height);
-      gl.uniform2f(ptrLoc, pointerCurrent.x, pointerCurrent.y);
-      gl.uniform1f(timeLoc, (now - start) * 0.001);
-      gl.uniform1f(scrollLoc, scrollProgress);
-      if (ripplesLoc) {
-        gl.uniform4fv(ripplesLoc, rippleData);
+      function compile(type: number, source: string) {
+        if (!gl) return null;
+        const shader = gl.createShader(type);
+        if (!shader) return null;
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
       }
 
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
-      rafId = window.requestAnimationFrame(render);
-    };
+      const vs = compile(gl.VERTEX_SHADER, VERTEX_SHADER);
+      const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
+      if (!vs || !fs) {
+        setFallback(true);
+        return;
+      }
 
-    const handleVisibility = () => {
-      if (!document.hidden && rafId === 0) {
+      const program = gl.createProgram();
+      if (!program) return;
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        setFallback(true);
+        return;
+      }
+
+      gl.useProgram(program);
+
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+        gl.STATIC_DRAW
+      );
+
+      const posLoc = gl.getAttribLocation(program, "a_position");
+      gl.enableVertexAttribArray(posLoc);
+      gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+      const resLoc = gl.getUniformLocation(program, "u_resolution");
+      const ptrLoc = gl.getUniformLocation(program, "u_pointer");
+      const timeLoc = gl.getUniformLocation(program, "u_time");
+      const scrollLoc = gl.getUniformLocation(program, "u_scroll");
+      const ripplesLoc =
+        gl.getUniformLocation(program, "u_ripples[0]") ??
+        gl.getUniformLocation(program, "u_ripples");
+
+      const pointerTarget = { x: 0.58, y: 0.52 };
+      const pointerCurrent = { x: 0.58, y: 0.52 };
+      const rippleData = new Float32Array(MAX_RIPPLES * 4);
+      let rippleCursor = 0;
+      let scrollProgress = 0;
+      let maxScroll = 1;
+      let rafId = 0;
+      const start = performance.now();
+
+      const updateMaxScroll = () => {
+        maxScroll = Math.max(
+          document.documentElement.scrollHeight - window.innerHeight,
+          1
+        );
+        scrollProgress = window.scrollY / maxScroll;
+      };
+
+      const handleResize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        updateMaxScroll();
+      };
+
+      const handlePointer = (e: PointerEvent) => {
+        pointerTarget.x = e.clientX / Math.max(window.innerWidth, 1);
+        pointerTarget.y = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
+      };
+
+      const handlePointerDown = (e: PointerEvent) => {
+        const elapsedSec = (performance.now() - start) * 0.001;
+        const offset = rippleCursor * 4;
+        rippleData[offset] = e.clientX / Math.max(window.innerWidth, 1);
+        rippleData[offset + 1] = 1.0 - e.clientY / Math.max(window.innerHeight, 1);
+        rippleData[offset + 2] = elapsedSec;
+        rippleData[offset + 3] = 1;
+        rippleCursor = (rippleCursor + 1) % MAX_RIPPLES;
+      };
+
+      const handleScroll = () => {
+        scrollProgress = window.scrollY / maxScroll;
+      };
+
+      let lastDraw = 0;
+
+      const render = (now: number) => {
+        if (document.hidden) {
+          rafId = 0;
+          return;
+        }
+
+        if (now - lastDraw >= 32) {
+          lastDraw = now;
+          pointerCurrent.x += (pointerTarget.x - pointerCurrent.x) * 0.08;
+          pointerCurrent.y += (pointerTarget.y - pointerCurrent.y) * 0.08;
+
+          gl.uniform2f(resLoc, canvas.width, canvas.height);
+          gl.uniform2f(ptrLoc, pointerCurrent.x, pointerCurrent.y);
+          gl.uniform1f(timeLoc, (now - start) * 0.001);
+          gl.uniform1f(scrollLoc, scrollProgress);
+          if (ripplesLoc) {
+            gl.uniform4fv(ripplesLoc, rippleData);
+          }
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+        }
         rafId = window.requestAnimationFrame(render);
-      }
-    };
+      };
 
-    handleResize();
+      const handleVisibility = () => {
+        if (!document.hidden && rafId === 0) {
+          rafId = window.requestAnimationFrame(render);
+        }
+      };
 
-    const resizeObserver = new ResizeObserver(updateMaxScroll);
-    resizeObserver.observe(document.documentElement);
+      handleResize();
 
-    window.addEventListener("resize", handleResize);
-    window.addEventListener("pointermove", handlePointer, { passive: true });
-    window.addEventListener("pointerdown", handlePointerDown, {
-      passive: true,
-      capture: true,
-    });
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    document.addEventListener("visibilitychange", handleVisibility);
+      const resizeObserver = new ResizeObserver(updateMaxScroll);
+      resizeObserver.observe(document.documentElement);
 
-    if (!document.hidden) {
-      rafId = window.requestAnimationFrame(render);
-    }
-
-    return () => {
-      if (rafId !== 0) window.cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
-      window.removeEventListener("resize", handleResize);
-      window.removeEventListener("pointermove", handlePointer);
-      window.removeEventListener("pointerdown", handlePointerDown, {
+      window.addEventListener("resize", handleResize);
+      window.addEventListener("pointermove", handlePointer, { passive: true });
+      window.addEventListener("pointerdown", handlePointerDown, {
+        passive: true,
         capture: true,
       });
-      window.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("visibilitychange", handleVisibility);
-      gl.deleteBuffer(buffer);
-      gl.deleteProgram(program);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
+      window.addEventListener("scroll", handleScroll, { passive: true });
+      document.addEventListener("visibilitychange", handleVisibility);
+
+      if (!document.hidden) {
+        rafId = window.requestAnimationFrame(render);
+      }
+
+      teardown = () => {
+        if (rafId !== 0) window.cancelAnimationFrame(rafId);
+        resizeObserver.disconnect();
+        window.removeEventListener("resize", handleResize);
+        window.removeEventListener("pointermove", handlePointer);
+        window.removeEventListener("pointerdown", handlePointerDown, {
+          capture: true,
+        });
+        window.removeEventListener("scroll", handleScroll);
+        document.removeEventListener("visibilitychange", handleVisibility);
+        gl.deleteBuffer(buffer);
+        gl.deleteProgram(program);
+        gl.deleteShader(vs);
+        gl.deleteShader(fs);
+      };
+    };
+
+    const idleApi = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    let idleId = 0;
+    let initialized = false;
+    const startWebGL = () => {
+      if (initialized || cancelled) return;
+      initialized = true;
+      window.removeEventListener("pointermove", startWebGL);
+      window.removeEventListener("pointerdown", startWebGL);
+      window.removeEventListener("scroll", startWebGL);
+      initWebGL();
+    };
+
+    window.addEventListener("pointermove", startWebGL, { once: true, passive: true });
+    window.addEventListener("pointerdown", startWebGL, { once: true, passive: true });
+    window.addEventListener("scroll", startWebGL, { once: true, passive: true });
+
+    const timerId = window.setTimeout(() => {
+      if (typeof idleApi.requestIdleCallback === "function") {
+        idleId = idleApi.requestIdleCallback(startWebGL, { timeout: 1500 });
+      } else {
+        startWebGL();
+      }
+    }, 1800);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("pointermove", startWebGL);
+      window.removeEventListener("pointerdown", startWebGL);
+      window.removeEventListener("scroll", startWebGL);
+      if (idleId !== 0 && typeof idleApi.cancelIdleCallback === "function") {
+        idleApi.cancelIdleCallback(idleId);
+      }
+      if (timerId !== 0) window.clearTimeout(timerId);
+      teardown?.();
     };
   }, []);
 

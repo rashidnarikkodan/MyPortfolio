@@ -11,15 +11,24 @@ export function TechnicalExpertiseSection() {
   return (
     <section
       id="expertise"
+      aria-labelledby="expertise-heading"
       className="relative w-full px-6 py-24 sm:px-10 sm:py-32 lg:px-14 xl:px-20"
     >
       <div className="grid gap-14 lg:grid-cols-12 lg:items-start">
         {/* Left Sticky Context */}
-        <div className="lg:sticky lg:top-28 lg:col-span-5">
+        <div
+          id="expertise-tabpanel"
+          role="tabpanel"
+          aria-labelledby={`expertise-tab-${activeGroup.key}`}
+          className="lg:sticky lg:top-28 lg:col-span-5"
+        >
           <p className="mb-3 text-xs tracking-[0.22em] text-primary uppercase">
             05 — Technical Skills
           </p>
-          <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#f5f6fa] sm:text-5xl">
+          <h2
+            id="expertise-heading"
+            className="font-display text-3xl font-semibold tracking-[-0.03em] text-[#f5f6fa] sm:text-5xl"
+          >
             Full-stack capability{" "}
             <span className="font-serif font-normal italic text-[#c4c9d4]">
               across every layer
@@ -45,55 +54,62 @@ export function TechnicalExpertiseSection() {
 
         {/* Right Interactive Typographic Directory (All 7 Resume Skill Categories) */}
         <div className="lg:col-span-7">
-          <ul className="divide-y divide-white/[0.08]">
+          <div
+            role="tablist"
+            aria-label="Technical skill domains"
+            className="divide-y divide-white/[0.08]"
+          >
             {categories.map((group, idx) => {
               const active = idx === activeIndex;
               return (
-                <li key={group.key}>
-                  <button
-                    type="button"
-                    onMouseEnter={() => setActiveIndex(idx)}
-                    onFocus={() => setActiveIndex(idx)}
-                    onClick={() => setActiveIndex(idx)}
-                    className="group w-full py-5 text-left transition-colors"
-                  >
-                    <div className="flex items-baseline justify-between gap-6">
-                      <span className="flex items-baseline gap-4">
-                        <span
-                          className={`font-serif text-base italic transition-colors ${
-                            active ? "text-primary" : "text-[#8b92a1]"
-                          }`}
-                        >
-                          {String(idx + 1).padStart(2, "0")}
-                        </span>
-                        <span
-                          className={`font-display text-xl tracking-tight transition-all duration-200 sm:text-2xl lg:text-3xl ${
-                            active
-                              ? "translate-x-2 text-[#f5f6fa]"
-                              : "text-[#9ca3af] group-hover:translate-x-1 group-hover:text-[#d1d5db]"
-                          }`}
-                        >
-                          {group.category}
-                        </span>
-                      </span>
-
+                <button
+                  key={group.key}
+                  id={`expertise-tab-${group.key}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-controls="expertise-tabpanel"
+                  onMouseEnter={() => setActiveIndex(idx)}
+                  onFocus={() => setActiveIndex(idx)}
+                  onClick={() => setActiveIndex(idx)}
+                  className="group w-full border-b border-white/[0.08] py-5 text-left transition-colors last:border-b-0"
+                >
+                  <div className="flex items-baseline justify-between gap-6">
+                    <span className="flex items-baseline gap-4">
                       <span
-                        className={`hidden text-sm transition-colors sm:inline ${
-                          active ? "text-primary-light" : "text-[#8b92a1]"
+                        className={`font-serif text-base italic transition-colors ${
+                          active ? "text-primary" : "text-[#8b92a1]"
                         }`}
                       >
-                        {group.items.length} skills
+                        {String(idx + 1).padStart(2, "0")}
                       </span>
-                    </div>
+                      <span
+                        className={`font-display text-xl tracking-tight transition-all duration-200 sm:text-2xl lg:text-3xl ${
+                          active
+                            ? "translate-x-2 text-[#f5f6fa]"
+                            : "text-[#9ca3af] group-hover:translate-x-1 group-hover:text-[#d1d5db]"
+                        }`}
+                      >
+                        {group.category}
+                      </span>
+                    </span>
 
-                    <p className="mt-2 pl-9 text-sm leading-relaxed text-[#8b92a1] sm:text-[15px]">
-                      {group.items.join(", ")}
-                    </p>
-                  </button>
-                </li>
+                    <span
+                      className={`hidden text-sm transition-colors sm:inline ${
+                        active ? "text-primary-light" : "text-[#8b92a1]"
+                      }`}
+                    >
+                      {group.items.length} skills
+                    </span>
+                  </div>
+
+                  <p className="mt-2 pl-9 text-sm leading-relaxed text-[#8b92a1] sm:text-[15px]">
+                    {group.items.join(", ")}
+                  </p>
+                </button>
               );
             })}
-          </ul>
+          </div>
         </div>
       </div>
     </section>

@@ -5,6 +5,7 @@ import {
   Plus_Jakarta_Sans,
   Syne,
 } from "next/font/google";
+import { WebMcpProvider } from "@/components/agents/webmcp-provider";
 import { ShaderBackground } from "@/components/canvas/shader-background";
 import { EdgeNavigation } from "@/components/layout/edge-navigation";
 import { Footer } from "@/components/layout/footer";
@@ -38,6 +39,7 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
   weight: ["400", "500"],
+  preload: false,
 });
 
 const isPreviewDeployment = process.env.VERCEL_ENV === "preview";
@@ -94,6 +96,9 @@ export const metadata: Metadata = {
   },
   alternates: {
     canonical: "/",
+    types: {
+      "text/plain": "/llms.txt",
+    },
   },
   openGraph: {
     type: "website",
@@ -162,7 +167,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           "@type": "EducationalOrganization",
           name: "Brototype Bootcamp",
         },
-        sameAs: [siteConfig.github, siteConfig.linkedin, siteConfig.leetcode],
+        sameAs: [
+          siteConfig.github,
+          siteConfig.linkedin,
+          siteConfig.x,
+          siteConfig.instagram,
+          siteConfig.leetcode,
+        ],
         knowsAbout: [
           "JavaScript",
           "TypeScript",
@@ -204,6 +215,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${syne.variable} ${instrumentSerif.variable} ${jakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
+      <head>
+        <link
+          rel="preload"
+          as="image"
+          href="/me.avif"
+          type="image/avif"
+          fetchPriority="high"
+        />
+      </head>
       <body className="flex min-h-full flex-col text-foreground">
         <a
           href="#main-content"
@@ -220,6 +240,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
 
         <SmoothScrollProvider>
+          <WebMcpProvider />
           <ShaderBackground />
           <ClickWave />
           <CustomCursor />

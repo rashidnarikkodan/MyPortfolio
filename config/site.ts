@@ -21,6 +21,7 @@ export const siteConfig = {
   email:
     process.env.NEXT_PUBLIC_CONTACT_EMAIL || "rashidnarikkodan20@gmail.com",
   phone: "+91 97452 39794",
+  whatsapp: "https://wa.me/919745239794",
   location: "Malappuram, Kerala, India",
   github:
     process.env.NEXT_PUBLIC_GITHUB_URL || "https://github.com/rashidnarikkodan",
@@ -30,6 +31,10 @@ export const siteConfig = {
   leetcode:
     process.env.NEXT_PUBLIC_LEETCODE_URL ||
     "https://leetcode.com/u/rashidnarikkodan",
+  x: process.env.NEXT_PUBLIC_X_URL || "https://x.com/rashidnarikkodan",
+  instagram:
+    process.env.NEXT_PUBLIC_INSTAGRAM_URL ||
+    "https://instagram.com/rashidnarikkodan",
   portraitUrl: process.env.NEXT_PUBLIC_PORTRAIT_URL || "",
   resumePath: "/Rashid_Narikkodan_Resume_2026-12-09.pdf",
   availability: {

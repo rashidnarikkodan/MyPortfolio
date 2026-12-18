@@ -1,102 +1,85 @@
 "use client";
 
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useSmoothScroll } from "@/components/providers/smooth-scroll-provider";
 import { IdentityPortrait } from "@/components/sections/identity-portrait";
 import { siteConfig } from "@/config/site";
+import type { PortraitSources } from "@/lib/utils/portrait";
 
 interface HeroSectionProps {
-  portraitSrc: string | null;
+  portrait: PortraitSources | null;
 }
 
-export function HeroSection({ portraitSrc }: HeroSectionProps) {
+export function HeroSection({ portrait }: HeroSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const lineOneRef = useRef<HTMLSpanElement>(null);
   const lineTwoRef = useRef<HTMLSpanElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
   const portraitWrapRef = useRef<HTMLDivElement>(null);
   const cueRef = useRef<HTMLDivElement>(null);
   const { scrollTo } = useSmoothScroll();
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion || !sectionRef.current) return;
+    const sectionEl = sectionRef.current;
+    if (!sectionEl) return;
 
-    gsap.registerPlugin(ScrollTrigger);
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      // Safe entrance settle: opacity remains 1, no overflow-hidden clipping
-      gsap.from([lineOneRef.current, lineTwoRef.current], {
-        y: 22,
-        duration: 0.75,
-        stagger: 0.08,
-        ease: "power3.out",
-        clearProps: "transform",
-      });
+    let rafId = 0;
+    let inView = true;
 
-      gsap.from(bottomRef.current, {
-        y: 18,
-        duration: 0.8,
-        delay: 0.12,
-        ease: "power3.out",
-        clearProps: "transform",
-      });
+    const updateParallax = () => {
+      rafId = 0;
+      if (!inView) return;
 
-      // Gentle opposing horizontal drift on scroll while keeping text legible
-      gsap.to(lineOneRef.current, {
-        xPercent: -4,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.7,
-        },
-      });
+      const rect = sectionEl.getBoundingClientRect();
+      const height = Math.max(rect.height, 1);
+      const progress = Math.min(1, Math.max(0, -rect.top / height));
 
-      gsap.to(lineTwoRef.current, {
-        xPercent: 4,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.7,
-        },
-      });
-
-      if (portraitWrapRef.current) {
-        gsap.to(portraitWrapRef.current, {
-          y: 36,
-          opacity: 0.45,
-          ease: "none",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: 0.7,
-          },
-        });
+      if (lineOneRef.current) {
+        lineOneRef.current.style.transform = `translate3d(${(-4 * progress).toFixed(2)}%, 0, 0)`;
       }
+      if (lineTwoRef.current) {
+        lineTwoRef.current.style.transform = `translate3d(${(4 * progress).toFixed(2)}%, 0, 0)`;
+      }
+      if (portraitWrapRef.current) {
+        portraitWrapRef.current.style.transform = `translate3d(0, ${(36 * progress).toFixed(1)}px, 0)`;
+        portraitWrapRef.current.style.opacity = String(
+          Math.max(0.45, 1 - progress * 0.55)
+        );
+      }
+      if (cueRef.current) {
+        const cueProgress = Math.min(1, Math.max(0, (progress - 0.12) / 0.26));
+        cueRef.current.style.transform = `translate3d(0, ${(12 * cueProgress).toFixed(1)}px, 0)`;
+        cueRef.current.style.opacity = String(1 - cueProgress);
+      }
+    };
 
-      gsap.to(cueRef.current, {
-        opacity: 0,
-        y: 12,
-        ease: "none",
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "12% top",
-          end: "38% top",
-          scrub: true,
-        },
-      });
-    }, sectionRef);
+    const scheduleUpdate = () => {
+      if (rafId === 0 && inView) {
+        rafId = window.requestAnimationFrame(updateParallax);
+      }
+    };
 
-    return () => ctx.revert();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = Boolean(entries[0]?.isIntersecting);
+        if (inView) scheduleUpdate();
+      },
+      { threshold: 0 }
+    );
+    observer.observe(sectionEl);
+
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+      window.removeEventListener("scroll", scheduleUpdate);
+    };
   }, []);
 
   async function handleCopyEmail() {
@@ -113,15 +96,16 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
     <section
       ref={sectionRef}
       id="hero"
+      aria-labelledby="hero-heading"
       className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-x-clip px-6 pt-24 pb-10 sm:px-10 sm:pt-28 sm:pb-12 lg:px-14 xl:px-20"
     >
       {/* Large Atmospheric Right-Side Portrait Behind Monumental Typography */}
-      {portraitSrc ? (
+      {portrait ? (
         <div
           ref={portraitWrapRef}
-          className="pointer-events-none absolute top-0 right-0 z-0 h-[56svh] w-[72vw] sm:h-[68svh] sm:w-[56vw] lg:top-[7.5svh] lg:h-[85svh] lg:w-[44vw] xl:w-[41vw]"
+          className="pointer-events-none absolute top-0 right-0 z-0 h-[56svh] w-[72vw] will-change-transform sm:h-[68svh] sm:w-[56vw] lg:top-[7.5svh] lg:h-[85svh] lg:w-[44vw] xl:w-[41vw]"
         >
-          <IdentityPortrait portraitSrc={portraitSrc} name={siteConfig.name} />
+          <IdentityPortrait portrait={portrait} name={siteConfig.name} />
         </div>
       ) : null}
 
@@ -138,19 +122,20 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
       {/* Monumental Asymmetric Naming Design Sitting Cleanly Above Portrait */}
       <div className="relative z-10 my-auto py-8 sm:py-10">
         <h1
+          id="hero-heading"
           data-cursor="editorial"
           className="font-display flex flex-col uppercase opacity-100 select-none"
         >
           <span
             ref={lineOneRef}
-            className="block text-[clamp(3.2rem,12.5vw,10.2rem)] leading-[0.88] font-extrabold tracking-[-0.045em] text-[#f5f6fa]"
+            className="animate-hero-rise block text-[clamp(3.2rem,12.5vw,10.2rem)] leading-[0.88] font-extrabold tracking-[-0.045em] text-[#f5f6fa]"
           >
             Rashid
           </span>
 
           <span
             ref={lineTwoRef}
-            className="mt-1 block text-[clamp(2.45rem,9.6vw,8rem)] leading-[0.92] font-semibold tracking-[-0.04em] text-[#d1d5db] sm:mt-2 sm:pl-[9vw] lg:pl-[13vw]"
+            className="animate-hero-rise mt-1 block text-[clamp(2.45rem,9.6vw,8rem)] leading-[0.92] font-semibold tracking-[-0.04em] text-[#d1d5db] [animation-delay:70ms] sm:mt-2 sm:pl-[9vw] lg:pl-[13vw]"
           >
             Narikkodan
           </span>
@@ -158,10 +143,7 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
       </div>
 
       {/* Bottom Thesis, Links & Scroll Cue */}
-      <div
-        ref={bottomRef}
-        className="relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end"
-      >
+      <div className="animate-hero-rise relative z-10 flex flex-col items-start justify-between gap-8 [animation-delay:110ms] lg:flex-row lg:items-end">
         <div className="max-w-xl">
           <p className="text-xl leading-snug font-light text-[#e5e7eb] sm:text-2xl lg:text-[1.75rem]">
             I build{" "}
@@ -188,14 +170,22 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                aria-label={copiedEmail ? "Email copied" : `Copy ${siteConfig.email}`}
+                aria-label={
+                  copiedEmail ? "Email copied" : `Copy ${siteConfig.email}`
+                }
                 title={copiedEmail ? "Copied" : "Copy email"}
                 className="inline-flex items-center text-[#8b92a1] transition-colors hover:text-[#f5f6fa]"
               >
                 {copiedEmail ? (
-                  <Check className="h-3.5 w-3.5 text-[#10b981]" aria-hidden="true" />
+                  <Check
+                    className="h-3.5 w-3.5 text-[#10b981]"
+                    aria-hidden="true"
+                  />
                 ) : (
-                  <Copy className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  <Copy
+                    className="h-3.5 w-3.5 text-primary"
+                    aria-hidden="true"
+                  />
                 )}
               </button>
             </span>
@@ -242,6 +232,7 @@ export function HeroSection({ portraitSrc }: HeroSectionProps) {
           <button
             type="button"
             onClick={() => scrollTo("#projects")}
+            aria-label="Scroll to selected works"
             className="group flex items-center gap-3 text-xs tracking-[0.18em] text-[#a1a7b3] uppercase transition-colors hover:text-[#f5f6fa]"
           >
             <span>Scroll</span>

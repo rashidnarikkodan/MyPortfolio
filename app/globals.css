@@ -9,7 +9,7 @@
   --border-strong: rgba(255, 255, 255, 0.16);
   --text-primary: #f5f6fa;
   --text-secondary: #a1a7b3;
-  --text-muted: #6e7482;
+  --text-muted: #8b92a1;
   --primary: #8b5cf6;
   --primary-soft: #a78bfa;
   --primary-light: #c4b5fd;
@@ -64,6 +64,82 @@ body {
 ::selection {
   background-color: rgba(139, 92, 246, 0.34);
   color: #ffffff;
+}
+
+/* Lightweight GPU entrance animations (zero-JS initial settle) */
+@keyframes heroRise {
+  from {
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes panelReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes modalBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSurfaceIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-hero-rise {
+  animation: heroRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-panel-reveal {
+  animation: panelReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-modal-backdrop {
+  animation: modalBackdropIn 0.18s ease-out both;
+}
+
+.animate-modal-surface {
+  animation: modalSurfaceIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.reveal-stage {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.55s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-rise,
+  .animate-panel-reveal,
+  .animate-modal-backdrop,
+  .animate-modal-surface,
+  .reveal-stage {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* Editorial underline link animation */
@@ -129,6 +205,11 @@ body {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(139, 92, 246, 0.5);
+}
+
+section:not(#hero) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }
 
 @media print {

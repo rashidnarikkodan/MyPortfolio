@@ -4,6 +4,7 @@ export function AboutSection() {
   return (
     <section
       id="about"
+      aria-labelledby="about-heading"
       className="relative w-full overflow-hidden px-6 py-24 sm:px-10 sm:py-32 lg:px-14 xl:px-20"
     >
       {/* Subtle Violet/Purple Editorial Wash */}
@@ -16,6 +17,9 @@ export function AboutSection() {
         <p className="mb-3 text-xs tracking-[0.22em] text-primary uppercase">
           06 — About
         </p>
+        <h2 id="about-heading" className="sr-only">
+          About {aboutContent.headline}
+        </h2>
       </div>
 
       {/* Magazine Editorial Spread */}

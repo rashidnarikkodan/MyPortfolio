@@ -1,9 +1,12 @@
 "use client";
 
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
-import { createContext, type ReactNode, useContext, useEffect, useRef } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+} from "react";
 
 interface SmoothScrollContextValue {
   scrollTo: (target: string | number) => void;
@@ -20,37 +23,13 @@ export function useSmoothScroll() {
 }
 
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
-  const lenisRef = useRef<Lenis | null>(null);
+  const setPaused = useCallback((paused: boolean) => {
+    document.documentElement.style.overflow = paused ? "hidden" : "";
+  }, []);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) {
-      return;
-    }
-
-    const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.5,
-    });
-
-    lenisRef.current = lenis;
-
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const updateTicker = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-
-    gsap.ticker.add(updateTicker);
-    gsap.ticker.lagSmoothing(0);
-
-    const handlePause = () => lenis.stop();
-    const handleResume = () => lenis.start();
+    const handlePause = () => setPaused(true);
+    const handleResume = () => setPaused(false);
 
     window.addEventListener("lenis-pause", handlePause);
     window.addEventListener("lenis-resume", handleResume);
@@ -58,34 +37,27 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     return () => {
       window.removeEventListener("lenis-pause", handlePause);
       window.removeEventListener("lenis-resume", handleResume);
-      gsap.ticker.remove(updateTicker);
-      lenis.destroy();
-      lenisRef.current = null;
+      document.documentElement.style.overflow = "";
     };
-  }, []);
+  }, [setPaused]);
 
-  const scrollTo = (target: string | number) => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { offset: -64 });
-      return;
-    }
+  const scrollTo = useCallback((target: string | number) => {
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    const behavior: ScrollBehavior = reducedMotion ? "auto" : "smooth";
+
     if (typeof target === "string") {
       const id = target.replace(/^\/?#/, "");
       const el = document.getElementById(id);
-      el?.scrollIntoView({ behavior: "auto" });
+      if (el) {
+        const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 64);
+        window.scrollTo({ top, behavior });
+      }
     } else {
-      window.scrollTo({ top: target });
+      window.scrollTo({ top: target, behavior });
     }
-  };
-
-  const setPaused = (paused: boolean) => {
-    if (!lenisRef.current) return;
-    if (paused) {
-      lenisRef.current.stop();
-    } else {
-      lenisRef.current.start();
-    }
-  };
+  }, []);
 
   return (
     <SmoothScrollContext.Provider value={{ scrollTo, setPaused }}>

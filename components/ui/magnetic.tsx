@@ -1,6 +1,5 @@
 "use client";
 
-import gsap from "gsap";
 import { type ReactNode, useEffect, useRef } from "react";
 
 interface MagneticProps {
@@ -21,36 +20,52 @@ export function Magnetic({
     if (!el) return;
 
     const finePointer = window.matchMedia("(pointer: fine)").matches;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
     if (!finePointer || reducedMotion) return;
 
-    const xTo = gsap.quickTo(el, "x", { duration: 0.4, ease: "power3.out" });
-    const yTo = gsap.quickTo(el, "y", { duration: 0.4, ease: "power3.out" });
+    let rafId = 0;
+    let nextX = 0;
+    let nextY = 0;
+
+    const applyTransform = () => {
+      rafId = 0;
+      el.style.transform = `translate3d(${nextX.toFixed(2)}px, ${nextY.toFixed(2)}px, 0)`;
+    };
 
     const handleMove = (e: MouseEvent) => {
       const rect = el.getBoundingClientRect();
-      const relX = e.clientX - (rect.left + rect.width / 2);
-      const relY = e.clientY - (rect.top + rect.height / 2);
-      xTo(relX * strength);
-      yTo(relY * strength);
+      nextX = (e.clientX - (rect.left + rect.width / 2)) * strength;
+      nextY = (e.clientY - (rect.top + rect.height / 2)) * strength;
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(applyTransform);
+      }
     };
 
     const handleLeave = () => {
-      xTo(0);
-      yTo(0);
+      nextX = 0;
+      nextY = 0;
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(applyTransform);
+      }
     };
 
-    el.addEventListener("mousemove", handleMove);
+    el.addEventListener("mousemove", handleMove, { passive: true });
     el.addEventListener("mouseleave", handleLeave);
 
     return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
       el.removeEventListener("mousemove", handleMove);
       el.removeEventListener("mouseleave", handleLeave);
     };
   }, [strength]);
 
   return (
-    <div ref={ref} className={`inline-block ${className}`}>
+    <div
+      ref={ref}
+      className={`inline-block transition-transform duration-300 ease-out will-change-transform ${className}`}
+    >
       {children}
     </div>
   );
