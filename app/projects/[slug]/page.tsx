@@ -4,6 +4,8 @@ import { CaseStudyView } from "@/components/projects/case-study-view";
 import { siteConfig } from "@/config/site";
 import { projects } from "@/data/projects";
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
 }
@@ -21,17 +23,40 @@ export async function generateMetadata({
   if (!project) {
     return {
       title: "Project Not Found",
+      robots: {
+        index: false,
+        follow: false,
+      },
     };
   }
+
+  const canonicalPath = `/projects/${project.slug}`;
+  const fullTitle = `${project.name} — ${project.subtitle}`;
 
   return {
     title: `${project.name} — Case Study`,
     description: project.summary,
+    keywords: [
+      project.name,
+      project.category,
+      ...project.technologies,
+      siteConfig.name,
+    ],
+    alternates: {
+      canonical: canonicalPath,
+    },
     openGraph: {
-      title: `${project.name} — ${project.subtitle}`,
+      title: fullTitle,
       description: project.summary,
-      url: `${siteConfig.url}/projects/${project.slug}`,
+      url: `${siteConfig.url}${canonicalPath}`,
       type: "article",
+      siteName: siteConfig.name,
+      authors: [siteConfig.name],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: project.summary,
     },
   };
 }
@@ -48,6 +73,62 @@ export default async function ProjectCaseStudyPage({
 
   const project = projects[index];
   const nextProject = projects[(index + 1) % projects.length];
+  const projectUrl = `${siteConfig.url}/projects/${project.slug}`;
 
-  return <CaseStudyView project={project} nextProject={nextProject} />;
+  const projectJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${projectUrl}#software`,
+        name: project.name,
+        headline: project.subtitle,
+        description: project.summary,
+        applicationCategory: "WebApplication",
+        operatingSystem: "Web",
+        url: projectUrl,
+        image: `${projectUrl}/opengraph-image`,
+        author: {
+          "@id": `${siteConfig.url}/#person`,
+        },
+        keywords: project.technologies.join(", "),
+        ...(project.links.live ? { sameAs: project.links.live } : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Portfolio",
+            item: siteConfig.url,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Projects",
+            item: `${siteConfig.url}/#projects`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: project.name,
+            item: projectUrl,
+          },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(projectJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <CaseStudyView project={project} nextProject={nextProject} />
+    </>
+  );
 }

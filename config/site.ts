@@ -1,10 +1,23 @@
+function resolveSiteUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) return explicit.replace(/\/+$/, "");
+
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProd) return `https://${vercelProd.replace(/\/+$/, "")}`;
+
+  const vercelPreview = process.env.VERCEL_URL?.trim();
+  if (vercelPreview) return `https://${vercelPreview.replace(/\/+$/, "")}`;
+
+  return "https://rashidnarikkodan.online";
+}
+
 export const siteConfig = {
   name: "Rashid Narikkodan",
   role: "Full Stack Developer (MERN)",
   tagline: "I build systems, not just interfaces.",
   description:
     "Full Stack Developer specializing in JavaScript, TypeScript, React, Node.js, Express, and MongoDB. Experienced with Clean Architecture, Redis/Valkey, real-time communication, Docker, AWS, CI/CD, and AI-powered RAG applications.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://rashidnarikkodan.online",
+  url: resolveSiteUrl(),
   email:
     process.env.NEXT_PUBLIC_CONTACT_EMAIL || "rashidnarikkodan20@gmail.com",
   phone: "+91 97452 39794",
@@ -154,5 +167,3 @@ export const siteConfig = {
     { label: "Contact", href: "/#contact", shortcut: "C" },
   ],
 } as const;
-
-export type SiteConfig = typeof siteConfig;

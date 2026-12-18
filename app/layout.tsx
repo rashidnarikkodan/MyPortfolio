@@ -9,7 +9,7 @@ import { ShaderBackground } from "@/components/canvas/shader-background";
 import { EdgeNavigation } from "@/components/layout/edge-navigation";
 import { Footer } from "@/components/layout/footer";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
-import { PortfolioTerminal } from "@/components/terminal/portfolio-terminal";
+import { PortfolioTerminalHost } from "@/components/terminal/terminal-host";
 import { CustomCursor } from "@/components/ui/custom-cursor";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
@@ -39,8 +39,15 @@ const jetbrainsMono = JetBrains_Mono({
   weight: ["400", "500"],
 });
 
+const isPreviewDeployment = process.env.VERCEL_ENV === "preview";
+const googleVerification =
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined;
+const bingVerification =
+  process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION?.trim() || undefined;
+
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
+  applicationName: `${siteConfig.name} Portfolio`,
   title: {
     default: `${siteConfig.name} — ${siteConfig.role}`,
     template: `%s | ${siteConfig.name}`,
@@ -48,19 +55,45 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   keywords: [
     "Rashid Narikkodan",
-    "Full-Stack Developer",
+    "Full Stack Developer",
+    "MERN Stack Developer",
     "TypeScript",
+    "JavaScript",
     "React",
     "Next.js",
     "Node.js",
-    "Express",
+    "Express.js",
     "MongoDB",
+    "PostgreSQL",
     "Redis",
+    "Valkey",
     "Socket.IO",
+    "WebRTC",
+    "Clean Architecture",
+    "Docker",
+    "AWS",
+    "LangChain",
+    "RAG",
     "WashQueue",
+    "Venicara",
+    "BookMyVenue",
+    "AadhaarLens",
+    "Burj Al Khaleej",
+    "Kerala Software Engineer",
   ],
   authors: [{ name: siteConfig.name, url: siteConfig.url }],
   creator: siteConfig.name,
+  publisher: siteConfig.name,
+  category: "technology",
+  referrer: "strict-origin-when-cross-origin",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -72,35 +105,96 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: `${siteConfig.name} — ${siteConfig.role}`,
-    description: siteConfig.tagline,
+    description: `${siteConfig.tagline} ${siteConfig.description}`,
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
+  robots: isPreviewDeployment
+    ? {
+        index: false,
+        follow: false,
+      }
+    : {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          "max-video-preview": -1,
+          "max-image-preview": "large",
+          "max-snippet": -1,
+        },
+      },
+  verification:
+    googleVerification || bingVerification
+      ? {
+          google: googleVerification,
+          other: bingVerification
+            ? { "msvalidate.01": bingVerification }
+            : undefined,
+        }
+      : undefined,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  const personJsonLd = {
+  const structuredGraph = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: siteConfig.name,
-    jobTitle: siteConfig.role,
-    url: siteConfig.url,
-    sameAs: [siteConfig.github, siteConfig.linkedin, siteConfig.leetcode],
-    knowsAbout: [
-      "JavaScript",
-      "TypeScript",
-      "React",
-      "Next.js",
-      "Node.js",
-      "Express",
-      "MongoDB",
-      "PostgreSQL",
-      "Redis",
-      "Socket.IO",
-      "Docker",
-      "AWS",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": `${siteConfig.url}/#person`,
+        name: siteConfig.name,
+        jobTitle: siteConfig.role,
+        description: siteConfig.description,
+        url: siteConfig.url,
+        email: `mailto:${siteConfig.email}`,
+        image: `${siteConfig.url}/opengraph-image`,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Malappuram",
+          addressRegion: "Kerala",
+          addressCountry: "IN",
+        },
+        worksFor: {
+          "@type": "Organization",
+          name: "DUCBOT INNOVATIONS",
+        },
+        alumniOf: {
+          "@type": "EducationalOrganization",
+          name: "Brototype Bootcamp",
+        },
+        sameAs: [siteConfig.github, siteConfig.linkedin, siteConfig.leetcode],
+        knowsAbout: [
+          "JavaScript",
+          "TypeScript",
+          "React",
+          "Next.js",
+          "Node.js",
+          "Express.js",
+          "MongoDB",
+          "Mongoose",
+          "PostgreSQL",
+          "Redis",
+          "Valkey",
+          "Socket.IO",
+          "WebRTC",
+          "Clean Architecture",
+          "Docker",
+          "AWS",
+          "LangChain",
+          "RAG",
+          "Qdrant",
+        ],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${siteConfig.url}/#website`,
+        url: siteConfig.url,
+        name: `${siteConfig.name} — ${siteConfig.role}`,
+        description: `${siteConfig.tagline} ${siteConfig.description}`,
+        publisher: {
+          "@id": `${siteConfig.url}/#person`,
+        },
+        inLanguage: "en-US",
+      },
     ],
   };
 
@@ -119,13 +213,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredGraph).replace(/</g, "\\u003c"),
+          }}
         />
 
         <SmoothScrollProvider>
           <ShaderBackground />
           <CustomCursor />
-          <PortfolioTerminal />
+          <PortfolioTerminalHost />
           <EdgeNavigation />
           <main id="main-content" className="relative z-10 flex-1">
             {children}
