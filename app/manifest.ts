@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: siteConfig.description,
     start_url: "/",
     display: "standalone",
-    background_color: "#040406",
-    theme_color: "#040406",
+    background_color: "#000000",
+    theme_color: "#000000",
     categories: ["technology", "portfolio", "software engineering"],
     icons: [
       {
@@ -20,8 +20,13 @@ export default function manifest(): MetadataRoute.Manifest {
         type: "image/x-icon",
       },
       {
+        src: "/icon.svg",
+        sizes: "any",
+        type: "image/svg+xml",
+      },
+      {
         src: "/icon",
-        sizes: "48x48",
+        sizes: "144x144",
         type: "image/png",
       },
       {
