@@ -50,7 +50,7 @@ export function WashQueueExplorer() {
     <section
       id="architecture"
       aria-labelledby="architecture-heading"
-      className="relative w-full px-6 py-24 sm:px-10 sm:py-32 lg:px-14 xl:px-20"
+      className="relative w-full overflow-x-clip px-6 py-20 sm:px-10 sm:py-32 lg:px-14 xl:px-20"
     >
       <div className="mb-14 max-w-3xl">
         <p className="mb-3 text-xs tracking-[0.22em] text-primary uppercase">
@@ -76,7 +76,7 @@ export function WashQueueExplorer() {
       <div
         role="tablist"
         aria-label="WashQueue architecture subsystems"
-        className="mb-12 flex flex-wrap gap-x-8 gap-y-4 border-b border-white/[0.08] pb-4"
+        className="mb-12 flex flex-wrap gap-x-6 gap-y-3 border-b border-white/[0.08] pb-3 sm:gap-x-8 sm:gap-y-4 sm:pb-4"
       >
         {washqueueArchitectureLayers.map((layer) => {
           const active = layer.id === activeLayer.id;
@@ -89,7 +89,7 @@ export function WashQueueExplorer() {
               aria-selected={active}
               aria-controls="arch-tabpanel"
               onClick={() => handleSelectLayer(layer.id)}
-              className={`relative pb-2 text-left transition-colors ${
+              className={`relative py-2 text-left transition-colors lg:pt-0 lg:pb-2 ${
                 active ? "text-foreground" : "text-muted hover:text-copy-secondary"
               }`}
             >
@@ -102,7 +102,7 @@ export function WashQueueExplorer() {
               {active ? (
                 <span
                   aria-hidden="true"
-                  className="absolute right-0 -bottom-[17px] left-0 h-[2px] bg-primary"
+                  className="absolute right-0 bottom-0 left-0 h-[2px] bg-primary lg:-bottom-[17px]"
                 />
               ) : null}
             </button>
@@ -119,7 +119,7 @@ export function WashQueueExplorer() {
         className="animate-panel-reveal grid gap-12 lg:grid-cols-12"
       >
         {/* Left: Annotated Data Flow Sequence */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <p className="font-serif text-2xl italic text-[#f5f6fa]">
             {activeLayer.subtitle}
           </p>
@@ -161,10 +161,10 @@ export function WashQueueExplorer() {
         </div>
 
         {/* Right: Concrete Schema / Lock / API Code */}
-        <div className="lg:col-span-6">
-          <div className="bg-[#07080d]/90 p-6 sm:p-8">
+        <div className="min-w-0 lg:col-span-6">
+          <div className="bg-[#07080d]/90 p-5 sm:p-8">
             <div className="mb-4 flex items-center justify-between gap-4 border-b border-white/[0.08] pb-3">
-              <span className="text-sm font-medium text-[#d1d5db]">
+              <span className="min-w-0 break-words text-sm font-medium text-[#d1d5db]">
                 {activeLayer.dataModelSnippet.title}
               </span>
               <button
@@ -172,7 +172,7 @@ export function WashQueueExplorer() {
                 onClick={handleCopyCode}
                 aria-label={copiedSnippet ? "Code copied" : "Copy code snippet"}
                 title={copiedSnippet ? "Copied" : "Copy code"}
-                className="inline-flex items-center text-[#a1a7b3] transition-colors hover:text-[#f5f6fa]"
+                className="-m-1.5 inline-flex shrink-0 items-center p-2 text-[#a1a7b3] transition-colors hover:text-[#f5f6fa]"
               >
                 {copiedSnippet ? (
                   <Check

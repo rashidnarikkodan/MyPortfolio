@@ -36,6 +36,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
   const [mode, setMode] = useState<"live" | "system">(
     liveUrl ? (project.iframeDefault !== false ? "live" : "system") : "system"
   );
+  const [allowLivePreview, setAllowLivePreview] = useState(false);
   const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
   const [frameKey, setFrameKey] = useState(0);
   const [frameLoaded, setFrameLoaded] = useState(false);
@@ -48,6 +49,18 @@ export function SystemPreview({ project }: SystemPreviewProps) {
   );
   const [locale, setLocale] = useState<"en" | "ar">("en");
   const [rbacRole, setRbacRole] = useState<"customer" | "admin">("customer");
+
+  useEffect(() => {
+    const media = window.matchMedia(
+      "(min-width: 1024px), (min-width: 768px) and (hover: hover) and (pointer: fine)"
+    );
+    const sync = () => {
+      setAllowLivePreview(media.matches);
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -65,13 +78,13 @@ export function SystemPreview({ project }: SystemPreviewProps) {
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [allowLivePreview, mode]);
 
-  if (mode === "live" && liveUrl) {
+  if (allowLivePreview && mode === "live" && liveUrl) {
     return (
       <div
         ref={containerRef}
-        className="relative flex aspect-video min-h-[420px] w-full flex-col overflow-hidden border border-primary/50 bg-[#07080d]/95"
+        className="relative flex aspect-video min-h-[340px] w-full flex-col overflow-hidden border border-primary/50 bg-[#07080d]/95 sm:min-h-[420px]"
       >
         {/* Minimal Iframe Control Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-primary/25 px-4 py-3 text-sm sm:px-6">
@@ -80,7 +93,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
               type="button"
               aria-pressed={true}
               onClick={() => setMode("live")}
-              className="border-b border-primary pb-0.5 text-foreground"
+              className="border-b border-primary py-1 text-foreground sm:py-0 sm:pb-0.5"
             >
               Live Preview
             </button>
@@ -88,7 +101,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
               type="button"
               aria-pressed={false}
               onClick={() => setMode("system")}
-              className="pb-0.5 text-[#8b92a1] transition-colors hover:text-[#f5f6fa]"
+              className="py-1 text-[#8b92a1] transition-colors hover:text-[#f5f6fa] sm:py-0 sm:pb-0.5"
             >
               System View
             </button>
@@ -100,7 +113,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
               aria-pressed={viewport === "desktop"}
               onClick={() => setViewport("desktop")}
               aria-label="Desktop preview width"
-              className={`transition-colors ${
+              className={`hidden transition-colors sm:inline-flex ${
                 viewport === "desktop" ? "text-primary" : "hover:text-foreground"
               }`}
             >
@@ -111,7 +124,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
               aria-pressed={viewport === "mobile"}
               onClick={() => setViewport("mobile")}
               aria-label="Mobile preview width"
-              className={`transition-colors ${
+              className={`hidden transition-colors sm:inline-flex ${
                 viewport === "mobile" ? "text-primary" : "hover:text-foreground"
               }`}
             >
@@ -124,7 +137,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
                 setFrameKey((prev) => prev + 1);
               }}
               aria-label="Reload live preview"
-              className="transition-colors hover:text-[#f5f6fa]"
+              className="-m-1.5 inline-flex p-2 transition-colors hover:text-[#f5f6fa] sm:m-0 sm:p-0"
             >
               <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -132,7 +145,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
               href={liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[#d1d5db] transition-colors hover:text-[#f5f6fa]"
+              className="inline-flex items-center gap-1 py-1 text-[#d1d5db] transition-colors hover:text-[#f5f6fa] sm:py-0"
             >
               <span>Open</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
@@ -172,7 +185,8 @@ export function SystemPreview({ project }: SystemPreviewProps) {
     );
   }
 
-  const headerToggle = liveUrl ? (
+  const headerToggle =
+    allowLivePreview && liveUrl ? (
     <div className="flex items-center gap-5 text-sm">
       <button
         type="button"
@@ -229,7 +243,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
     return (
       <div
         ref={containerRef}
-        className="relative flex aspect-video min-h-[380px] w-full flex-col justify-between overflow-hidden border border-white/[0.08] bg-[#07080d]/85 p-6 sm:p-10"
+        className="relative flex w-full flex-col justify-between overflow-hidden border border-white/[0.08] bg-[#07080d]/85 p-5 sm:min-h-[420px] sm:p-10"
       >
         <div
           aria-hidden="true"
@@ -270,7 +284,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
           </div>
         </div>
 
-        <div className="relative z-10 my-8 grid gap-8 sm:grid-cols-3">
+        <div className="relative z-10 my-5 grid gap-5 sm:my-8 sm:grid-cols-3 sm:gap-8">
           <div>
             <p className="text-sm text-[#9ca3af]">Bay State</p>
             <p className="mt-2 text-base leading-relaxed font-medium text-[#f5f6fa] sm:text-lg">
@@ -279,13 +293,13 @@ export function SystemPreview({ project }: SystemPreviewProps) {
           </div>
           <div>
             <p className="text-sm text-[#9ca3af]">Redis &amp; Persistence</p>
-            <p className="mt-2 font-mono text-sm leading-relaxed text-primary-light sm:text-[15px]">
+            <p className="mt-2 font-mono text-sm leading-relaxed break-words text-primary-light sm:text-[15px]">
               {current.redisState}
             </p>
           </div>
           <div>
             <p className="text-sm text-[#9ca3af]">Socket.IO Broadcast</p>
-            <p className="mt-2 font-mono text-sm leading-relaxed text-[#c4b5fd] sm:text-[15px]">
+            <p className="mt-2 font-mono text-sm leading-relaxed break-words text-[#c4b5fd] sm:text-[15px]">
               {current.socketEvent}
             </p>
           </div>
@@ -303,7 +317,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
     return (
       <div
         ref={containerRef}
-        className="relative flex aspect-video min-h-[380px] w-full flex-col justify-between overflow-hidden border border-white/[0.08] bg-[#07080d]/85 p-6 sm:p-10"
+        className="relative flex w-full flex-col justify-between overflow-hidden border border-white/[0.08] bg-[#07080d]/85 p-5 sm:min-h-[420px] sm:p-10"
       >
         <div
           aria-hidden="true"
@@ -326,7 +340,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
           )}
         </div>
 
-        <div className="relative z-10 my-8 grid gap-8 sm:grid-cols-3">
+        <div className="relative z-10 my-5 grid gap-5 sm:my-8 sm:grid-cols-3 sm:gap-8">
           <div>
             <p className="font-serif text-xl italic text-primary sm:text-2xl">
               01 Storefront
@@ -368,7 +382,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
     return (
       <div
         ref={containerRef}
-        className="relative flex aspect-video min-h-[380px] w-full flex-col justify-between overflow-hidden border border-white/[0.08] bg-[#07080d]/85 p-6 sm:p-10"
+        className="relative flex w-full flex-col justify-between overflow-hidden border border-white/[0.08] bg-[#07080d]/85 p-5 sm:min-h-[420px] sm:p-10"
       >
         <div
           aria-hidden="true"
@@ -420,7 +434,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
 
         <div
           dir={locale === "ar" ? "rtl" : "ltr"}
-          className="relative z-10 my-8 border-l-2 border-primary/60 py-2 pl-5 rtl:border-r-2 rtl:border-l-0 rtl:pr-5 rtl:pl-0"
+          className="relative z-10 my-5 border-l-2 border-primary/60 py-2 pl-5 rtl:border-r-2 rtl:border-l-0 rtl:pr-5 rtl:pl-0 sm:my-8"
         >
           <p className="font-display text-2xl font-semibold text-[#f5f6fa] sm:text-3xl">
             {locale === "ar"
@@ -471,7 +485,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
   return (
     <div
       ref={containerRef}
-      className="relative flex aspect-video min-h-[380px] w-full flex-col justify-between overflow-hidden border border-white/[0.08] bg-[#07080d]/85 p-6 sm:p-10"
+      className="relative flex w-full flex-col justify-between overflow-hidden border border-white/[0.08] bg-[#07080d]/85 p-5 sm:min-h-[420px] sm:p-10"
     >
       <div
         aria-hidden="true"
@@ -492,7 +506,7 @@ export function SystemPreview({ project }: SystemPreviewProps) {
         {headerToggle}
       </div>
 
-      <div className="relative z-10 my-8 grid gap-8 sm:grid-cols-2">
+      <div className="relative z-10 my-5 grid gap-5 sm:my-8 sm:grid-cols-2 sm:gap-8">
         {project.architectureLayers.slice(0, 4).map((layer, idx) => (
           <div key={layer.layer}>
             <p className="font-serif text-xl italic text-primary-soft sm:text-2xl">

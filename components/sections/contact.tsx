@@ -73,11 +73,11 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="relative w-full px-6 pt-24 pb-16 sm:px-10 sm:pt-32 sm:pb-24 lg:px-14 lg:pr-24 xl:px-20 xl:pr-28"
+      className="relative w-full overflow-x-clip px-6 pt-20 pb-16 sm:px-10 sm:pt-32 sm:pb-24 lg:px-14 lg:pr-24 xl:px-20 xl:pr-28"
     >
-      <div className="grid items-end gap-16 lg:grid-cols-12">
+      <div className="grid items-end gap-12 sm:gap-16 lg:grid-cols-12">
         {/* Left: Oversized Closing Statement & Primary Email */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <p className="mb-4 text-xs tracking-[0.22em] text-primary uppercase">
             07 — Closing &amp; Contact
           </p>
@@ -100,11 +100,11 @@ export function ContactSection() {
           </p>
 
           <div className="mt-10 space-y-3">
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               <Magnetic strength={0.14}>
                 <a
                   href={`mailto:${siteConfig.email}`}
-                  className="editorial-link font-serif text-2xl italic text-[#f5f6fa] sm:text-3xl"
+                  className="editorial-link font-serif text-xl italic text-[#f5f6fa] break-all sm:break-normal sm:text-2xl lg:text-3xl"
                 >
                   <span>{siteConfig.email}</span>
                 </a>
@@ -119,7 +119,7 @@ export function ContactSection() {
                     : `Copy ${siteConfig.email} to clipboard`
                 }
                 title={copiedEmail ? "Copied" : "Copy email"}
-                className="inline-flex items-center text-[#8b92a1] transition-colors hover:text-[#f5f6fa]"
+                className="-m-1.5 inline-flex items-center p-2 text-[#8b92a1] transition-colors hover:text-[#f5f6fa]"
               >
                 {copiedEmail ? (
                   <Check className="h-4 w-4 text-[#10b981]" aria-hidden="true" />
@@ -136,7 +136,7 @@ export function ContactSection() {
         </div>
 
         {/* Right: Direct Editorial Channels */}
-        <div className="lg:col-span-5 lg:col-start-8">
+        <div className="min-w-0 lg:col-span-5 lg:col-start-8">
           <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
             {channels.map((channel) => (
               <a
@@ -145,13 +145,13 @@ export function ContactSection() {
                 target={channel.external ? "_blank" : undefined}
                 rel={channel.external ? "noreferrer" : undefined}
                 data-cursor="link"
-                className="group flex items-center justify-between gap-6 py-4 transition-colors hover:border-white/[0.16]"
+                className="group flex items-center justify-between gap-3 py-4 transition-colors hover:border-white/[0.16] sm:gap-6"
               >
-                <span className="text-xs tracking-[0.18em] text-[#8b92a1] uppercase transition-colors group-hover:text-primary">
+                <span className="shrink-0 text-xs tracking-[0.18em] text-[#8b92a1] uppercase transition-colors group-hover:text-primary">
                   {channel.label}
                 </span>
-                <span className="inline-flex items-center gap-2 text-sm text-[#e2e8f0] transition-colors group-hover:text-white sm:text-base">
-                  <span>{channel.value}</span>
+                <span className="inline-flex min-w-0 items-center gap-2 text-right text-sm text-[#e2e8f0] transition-colors group-hover:text-white sm:text-base">
+                  <span className="truncate">{channel.value}</span>
                   <ArrowUpRight
                     className="h-4 w-4 shrink-0 text-primary transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"

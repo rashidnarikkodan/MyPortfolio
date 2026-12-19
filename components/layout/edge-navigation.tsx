@@ -133,10 +133,10 @@ export function EdgeNavigation() {
               ? "Close terminal (Ctrl+Enter / Esc)"
               : "Open terminal (Ctrl+Enter)"
           }
-          className={`group flex h-12 w-12 items-center justify-center rounded-xl border transition-all duration-200 ${
+          className={`group flex h-12 w-12 items-center justify-center rounded-xl transition-all duration-200 ${
             terminalOpen
-              ? "border-primary/60 bg-primary/20 text-primary-light shadow-[0_0_28px_rgba(139,92,246,0.42)]"
-              : "border-white/[0.08] bg-[#0b0c12]/80 text-[#cbd5e1] backdrop-blur-md hover:border-primary/50 hover:bg-primary/20 hover:text-primary-light hover:shadow-[0_0_24px_rgba(139,92,246,0.34)]"
+              ? "text-primary-light"
+              : "border-white/[0.08] text-[#cbd5e1] hover:text-primary-light hover:shadow-[0_0_24px_rgba(139,92,246,0.34)]"
           }`}
         >
           <SquareTerminal

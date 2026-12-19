@@ -110,7 +110,7 @@ export function HeroSection({ portrait }: HeroSectionProps) {
       ) : null}
 
       {/* Top Editorial Lead */}
-      <div className="relative z-10 max-w-xl">
+      <div className="relative z-10 max-w-xl pr-14 sm:pr-0">
         <p className="text-sm tracking-wide text-[#a1a7b3] sm:text-base">
           {siteConfig.role}{" "}
           <span className="font-serif text-base italic text-[#f5f6fa] sm:text-lg">
@@ -128,14 +128,14 @@ export function HeroSection({ portrait }: HeroSectionProps) {
         >
           <span
             ref={lineOneRef}
-            className="animate-hero-rise block text-[clamp(3.2rem,12.5vw,10.2rem)] leading-[0.88] font-extrabold tracking-[-0.045em] text-[#f5f6fa]"
+            className="animate-hero-rise block text-[clamp(2.65rem,12.2vw,10.2rem)] leading-[0.88] font-extrabold tracking-[-0.045em] text-[#f5f6fa]"
           >
             Rashid
           </span>
 
           <span
             ref={lineTwoRef}
-            className="animate-hero-rise mt-1 block text-[clamp(2.45rem,9.6vw,8rem)] leading-[0.92] font-semibold tracking-[-0.04em] text-[#d1d5db] [animation-delay:70ms] sm:mt-2 sm:pl-[9vw] lg:pl-[13vw]"
+            className="animate-hero-rise mt-1 block text-[clamp(1.85rem,9.1vw,8rem)] leading-[0.92] font-semibold tracking-[-0.04em] text-[#d1d5db] [animation-delay:70ms] sm:mt-2 sm:pl-[9vw] lg:pl-[13vw]"
           >
             Narikkodan
           </span>
@@ -159,11 +159,11 @@ export function HeroSection({ portrait }: HeroSectionProps) {
             platforms, and production web architectures.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-[#a1a7b3] sm:text-base">
-            <span className="inline-flex items-center gap-2 text-[#f5f6fa]">
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#a1a7b3] sm:gap-x-6 sm:text-base">
+            <span className="inline-flex max-w-full items-center gap-2 text-[#f5f6fa]">
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="editorial-link"
+                className="editorial-link py-1 break-all sm:break-normal"
               >
                 <span>{siteConfig.email}</span>
               </a>
@@ -174,7 +174,7 @@ export function HeroSection({ portrait }: HeroSectionProps) {
                   copiedEmail ? "Email copied" : `Copy ${siteConfig.email}`
                 }
                 title={copiedEmail ? "Copied" : "Copy email"}
-                className="inline-flex items-center text-[#8b92a1] transition-colors hover:text-[#f5f6fa]"
+                className="-m-1.5 inline-flex items-center p-2 text-[#8b92a1] transition-colors hover:text-[#f5f6fa]"
               >
                 {copiedEmail ? (
                   <Check
@@ -194,7 +194,7 @@ export function HeroSection({ portrait }: HeroSectionProps) {
               href={siteConfig.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="editorial-link hover:text-[#f5f6fa]"
+              className="editorial-link py-1 hover:text-[#f5f6fa]"
             >
               <span>GitHub</span>
             </a>
@@ -203,7 +203,7 @@ export function HeroSection({ portrait }: HeroSectionProps) {
               href={siteConfig.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="editorial-link hover:text-[#f5f6fa]"
+              className="editorial-link py-1 hover:text-[#f5f6fa]"
             >
               <span>LinkedIn</span>
             </a>
@@ -212,7 +212,7 @@ export function HeroSection({ portrait }: HeroSectionProps) {
               href={siteConfig.leetcode}
               target="_blank"
               rel="noopener noreferrer"
-              className="editorial-link hover:text-[#f5f6fa]"
+              className="editorial-link py-1 hover:text-[#f5f6fa]"
             >
               <span>LeetCode</span>
             </a>
@@ -221,7 +221,7 @@ export function HeroSection({ portrait }: HeroSectionProps) {
               href={siteConfig.resumePath}
               target="_blank"
               rel="noopener noreferrer"
-              className="editorial-link hover:text-[#f5f6fa]"
+              className="editorial-link py-1 hover:text-[#f5f6fa]"
             >
               <span>Resume</span>
             </a>

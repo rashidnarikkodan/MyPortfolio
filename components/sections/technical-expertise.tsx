@@ -12,7 +12,7 @@ export function TechnicalExpertiseSection() {
     <section
       id="expertise"
       aria-labelledby="expertise-heading"
-      className="relative w-full px-6 py-24 sm:px-10 sm:py-32 lg:px-14 xl:px-20"
+      className="relative w-full overflow-x-clip px-6 py-20 sm:px-10 sm:py-32 lg:px-14 xl:px-20"
     >
       <div className="grid gap-14 lg:grid-cols-12 lg:items-start">
         {/* Left Sticky Context */}
@@ -20,7 +20,7 @@ export function TechnicalExpertiseSection() {
           id="expertise-tabpanel"
           role="tabpanel"
           aria-labelledby={`expertise-tab-${activeGroup.key}`}
-          className="lg:sticky lg:top-28 lg:col-span-5"
+          className="min-w-0 lg:sticky lg:top-28 lg:col-span-5"
         >
           <p className="mb-3 text-xs tracking-[0.22em] text-primary uppercase">
             05 — Technical Skills
@@ -53,7 +53,7 @@ export function TechnicalExpertiseSection() {
         </div>
 
         {/* Right Interactive Typographic Directory (All 7 Resume Skill Categories) */}
-        <div className="lg:col-span-7">
+        <div className="min-w-0 lg:col-span-7">
           <div
             role="tablist"
             aria-label="Technical skill domains"

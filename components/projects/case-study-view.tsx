@@ -12,8 +12,8 @@ interface CaseStudyViewProps {
 
 export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
   return (
-    <div className="w-full px-6 pt-24 pb-20 sm:px-10 sm:pt-28 lg:px-14 xl:px-20">
-      <div className="mb-12 flex flex-wrap items-center justify-between gap-4">
+    <div className="w-full overflow-x-clip px-6 pt-24 pb-20 sm:px-10 sm:pt-28 lg:px-14 xl:px-20">
+      <div className="mb-12 flex flex-wrap items-center justify-between gap-4 pr-14 sm:pr-0">
         <Link
           href="/#projects"
           className="editorial-link text-sm text-[#a1a7b3] transition-colors hover:text-[#f5f6fa]"
@@ -33,7 +33,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
           <span className="text-[#10b981]">{project.status}</span>
         </p>
 
-        <h1 className="font-display text-4xl font-bold tracking-[-0.035em] text-[#f5f6fa] sm:text-6xl lg:text-7xl">
+        <h1 className="font-display break-words text-4xl font-bold tracking-[-0.035em] text-[#f5f6fa] sm:text-6xl lg:text-7xl">
           {project.name}
         </h1>
         <p className="mt-3 font-serif text-xl italic text-[#c4c9d4] sm:text-2xl">
@@ -165,7 +165,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
           {project.architectureLayers.map((layer) => (
             <div
               key={layer.layer}
-              className="border-l border-white/[0.12] pl-6"
+              className="min-w-0 border-l border-white/[0.12] pl-5 sm:pl-6"
             >
               <p className="text-sm text-primary-light">{layer.stack}</p>
               <h3 className="font-display mt-1.5 text-xl font-semibold text-[#f5f6fa]">
@@ -193,10 +193,10 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
               key={decision.choice}
               className="grid gap-3 py-6 sm:grid-cols-12 sm:gap-8"
             >
-              <div className="font-display text-lg font-medium text-[#f5f6fa] sm:col-span-4">
+              <div className="font-display min-w-0 text-lg font-medium text-[#f5f6fa] sm:col-span-4">
                 {decision.choice}
               </div>
-              <div className="text-base leading-relaxed text-[#a1a7b3] sm:col-span-8">
+              <div className="min-w-0 text-base leading-relaxed text-[#a1a7b3] sm:col-span-8">
                 {decision.rationale}
               </div>
             </div>
@@ -219,7 +219,7 @@ export function CaseStudyView({ project, nextProject }: CaseStudyViewProps) {
                 {challenge.title}
               </h3>
               <div className="mt-6 grid gap-8 md:grid-cols-3">
-                <div className="border-l border-[#f59e0b]/50 pl-5">
+                <div className="min-w-0 border-l border-[#f59e0b]/50 pl-5">
                   <p className="text-xs font-medium tracking-[0.16em] text-[#fbbf24] uppercase">
                     Problem
                   </p>

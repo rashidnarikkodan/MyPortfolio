@@ -17,7 +17,7 @@ export function ProjectsShowcase() {
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="relative w-full px-6 py-24 sm:px-10 sm:py-32 lg:px-14 xl:px-20"
+      className="relative w-full overflow-x-clip px-6 py-20 sm:px-10 sm:py-32 lg:px-14 xl:px-20"
     >
       {/* Editorial Section Header */}
       <div className="mb-16 max-w-2xl">
@@ -68,7 +68,7 @@ export function ProjectsShowcase() {
               >
                 {/* Visual Stage */}
                 <div
-                  className={`lg:col-span-7 ${
+                  className={`order-2 min-w-0 lg:col-span-7 ${
                     reverseLayout && !isWashQueue ? "lg:order-1" : "lg:order-2"
                   }`}
                 >
@@ -87,7 +87,7 @@ export function ProjectsShowcase() {
 
                 {/* Editorial Narrative (Pure Server-Rendered HTML) */}
                 <div
-                  className={`lg:col-span-5 ${
+                  className={`order-1 min-w-0 lg:col-span-5 ${
                     reverseLayout && !isWashQueue ? "lg:order-2" : "lg:order-1"
                   }`}
                 >
