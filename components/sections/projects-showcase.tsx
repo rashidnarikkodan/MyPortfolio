@@ -1,12 +1,16 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import {
-  SystemPreview,
-  type SystemPreviewProject,
-} from "@/components/projects/system-preview";
+import type { SystemPreviewProject } from "@/components/projects/system-preview";
 import { Magnetic } from "@/components/ui/magnetic";
 import { RevealOnScroll } from "@/components/ui/reveal-on-scroll";
 import { projects } from "@/data/projects";
+
+const SystemPreview = dynamic(() =>
+  import("@/components/projects/system-preview").then(
+    (mod) => mod.SystemPreview
+  )
+);
 
 export function ProjectsShowcase() {
   return (

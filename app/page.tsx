@@ -1,15 +1,27 @@
 import type { Metadata } from "next";
+import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import { AboutSection } from "@/components/sections/about";
-import { ContactSection } from "@/components/sections/contact";
 import { ExperienceSection } from "@/components/sections/experience";
 import { HeroSection } from "@/components/sections/hero";
 import { ProjectsShowcase } from "@/components/sections/projects-showcase";
-import { TechnicalExpertiseSection } from "@/components/sections/technical-expertise";
-import { WashQueueExplorer } from "@/components/sections/washqueue-explorer";
 import { siteConfig } from "@/config/site";
 import { projects } from "@/data/projects";
 import { resolvePortraitSources } from "@/lib/utils/portrait";
+
+const ContactSection = dynamic(() =>
+  import("@/components/sections/contact").then((mod) => mod.ContactSection)
+);
+const TechnicalExpertiseSection = dynamic(() =>
+  import("@/components/sections/technical-expertise").then(
+    (mod) => mod.TechnicalExpertiseSection
+  )
+);
+const WashQueueExplorer = dynamic(() =>
+  import("@/components/sections/washqueue-explorer").then(
+    (mod) => mod.WashQueueExplorer
+  )
+);
 
 export const metadata: Metadata = {
   alternates: {

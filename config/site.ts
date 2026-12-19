@@ -31,10 +31,10 @@ export const siteConfig = {
   leetcode:
     process.env.NEXT_PUBLIC_LEETCODE_URL ||
     "https://leetcode.com/u/rashidnarikkodan",
-  x: process.env.NEXT_PUBLIC_X_URL || "https://x.com/rashidnarikkodan",
+  x: process.env.NEXT_PUBLIC_X_URL || "https://x.com/rashidnarikodan",
   instagram:
     process.env.NEXT_PUBLIC_INSTAGRAM_URL ||
-    "https://instagram.com/rashidnarikkodan",
+    "https://instagram.com/rashid_narikkodan",
   portraitUrl: process.env.NEXT_PUBLIC_PORTRAIT_URL || "",
   resumePath: "/Rashid_Narikkodan_Resume_2026-12-09.pdf",
   availability: {

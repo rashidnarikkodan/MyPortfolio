@@ -6,13 +6,11 @@ import {
   Syne,
 } from "next/font/google";
 import { WebMcpProvider } from "@/components/agents/webmcp-provider";
-import { ShaderBackground } from "@/components/canvas/shader-background";
+import { AmbientLayers } from "@/components/layout/ambient-layers";
 import { EdgeNavigation } from "@/components/layout/edge-navigation";
 import { Footer } from "@/components/layout/footer";
 import { SmoothScrollProvider } from "@/components/providers/smooth-scroll-provider";
 import { PortfolioTerminalHost } from "@/components/terminal/terminal-host";
-import { ClickWave } from "@/components/ui/click-wave";
-import { CustomCursor } from "@/components/ui/custom-cursor";
 import { siteConfig } from "@/config/site";
 import "./globals.css";
 
@@ -241,9 +239,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 
         <SmoothScrollProvider>
           <WebMcpProvider />
-          <ShaderBackground />
-          <ClickWave />
-          <CustomCursor />
+          <AmbientLayers />
           <PortfolioTerminalHost />
           <EdgeNavigation />
           <main id="main-content" className="relative z-10 flex-1">
