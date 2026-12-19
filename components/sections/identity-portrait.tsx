@@ -13,9 +13,20 @@ export function IdentityPortrait({ portrait, name }: IdentityPortraitProps) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none relative h-full w-full overflow-hidden select-none"
+      className="pointer-events-none relative h-full w-full select-none"
+      style={{
+        maskImage: "linear-gradient(to top, transparent 0%, black 26%)",
+        WebkitMaskImage: "linear-gradient(to top, transparent 0%, black 26%)",
+      }}
     >
-      <picture className="block h-full w-full">
+      <picture
+        className="block h-full w-full"
+        style={{
+          maskImage: "linear-gradient(to right, transparent 0%, black 16%)",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, black 16%)",
+        }}
+      >
         {portrait.avifSrc ? (
           <source srcSet={portrait.avifSrc} type="image/avif" />
         ) : null}
@@ -34,18 +45,6 @@ export function IdentityPortrait({ portrait, name }: IdentityPortraitProps) {
           className="h-full w-full object-cover object-top"
         />
       </picture>
-
-      {/* Edge-only fade into #040406 void so foreground typography stays sharp without dimming portrait detail */}
-      <div
-        className="absolute inset-0"
-        style={{
-          background: [
-            "linear-gradient(to right, #040406 0%, rgba(4,4,6,0.68) 16%, rgba(4,4,6,0.12) 38%, transparent 58%)",
-            "linear-gradient(to top, #040406 0%, rgba(4,4,6,0.48) 14%, transparent 36%)",
-            "linear-gradient(to bottom, rgba(4,4,6,0.45) 0%, transparent 18%)",
-          ].join(", "),
-        }}
-      />
     </div>
   );
 }

@@ -153,7 +153,7 @@ export function EdgeNavigation() {
           aria-label="Section progress navigation"
           onMouseEnter={() => setRailHovered(true)}
           onMouseLeave={() => setRailHovered(false)}
-          className="no-print fixed top-1/2 right-6 z-40 hidden -translate-y-1/2 items-center gap-4 lg:flex xl:right-10"
+          className="no-print fixed top-1/2 right-2 z-40 hidden -translate-y-1/2 items-center gap-2.5 lg:flex xl:right-3"
         >
           <ul className="flex flex-col items-end gap-3.5">
             {CHAPTERS.map((ch) => {
