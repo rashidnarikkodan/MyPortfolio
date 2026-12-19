@@ -39,28 +39,28 @@ const FRAGMENT_SHADER = `
     p.y -= u_scroll * 1.45;
     p.x += sin(u_scroll * 3.14159) * 0.22;
 
-    // Interactive click-driven concentric water waves
+    // Interactive click-driven concentric water waves (soft shaded troughs & subtle violet crests)
     vec2 rippleWarp = vec2(0.0);
     float rippleHighlight = 0.0;
-    float rippleCrest = 0.0;
+    float rippleShadow = 0.0;
 
     for (int i = 0; i < 4; i++) {
       vec4 r = u_ripples[i];
       float age = u_time - r.z;
-      if (r.w > 0.5 && age >= 0.0 && age < 2.4) {
+      if (r.w > 0.5 && age >= 0.0 && age < 2.2) {
         vec2 clickPos = (r.xy - 0.5) * vec2(aspect, 1.0) * 2.0;
         vec2 toFrag = sp - clickPos;
         float d = length(toFrag);
-        float radius = age * 2.1;
+        float radius = age * 1.85;
         float delta = d - radius;
 
-        float envelope = exp(-delta * delta * 26.0) * exp(-age * 1.15);
-        float wave = sin(delta * 28.0) * envelope;
+        float envelope = exp(-delta * delta * 18.0) * exp(-age * 1.35);
+        float wave = sin(delta * 22.0) * envelope;
         vec2 dir = toFrag / max(d, 0.0001);
 
-        rippleWarp += dir * wave * 0.2;
-        rippleHighlight += max(wave, 0.0) * 0.32;
-        rippleCrest += exp(-delta * delta * 140.0) * exp(-age * 1.25) * 0.2;
+        rippleWarp += dir * wave * 0.13;
+        rippleHighlight += max(wave, 0.0) * 0.095;
+        rippleShadow += max(-wave, 0.0) * 0.045;
       }
     }
 
@@ -93,7 +93,8 @@ const FRAGMENT_SHADER = `
     color += accent * crest * (0.055 + aura * 0.075) * (0.4 + 0.6 * radialMask);
     color += accent * contour * (0.025 + aura * 0.05) * radialMask;
     color += mix(amethyst, orchid, 0.55) * aura * 0.06;
-    color += mix(amethyst, pearlViolet, 0.45) * (rippleHighlight + rippleCrest);
+    color += mix(amethyst, pearlViolet, 0.35) * rippleHighlight;
+    color = max(color - vec3(rippleShadow * 0.55), vec3(0.012, 0.012, 0.02));
 
     gl_FragColor = vec4(color, 1.0);
   }
@@ -213,6 +214,7 @@ export function ShaderBackground() {
       };
 
       const handlePointerDown = (e: PointerEvent) => {
+        if (e.pointerType === "touch" || window.innerWidth < 1024) return;
         const elapsedSec = (performance.now() - start) * 0.001;
         const offset = rippleCursor * 4;
         rippleData[offset] = e.clientX / Math.max(window.innerWidth, 1);

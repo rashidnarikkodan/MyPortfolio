@@ -24,10 +24,18 @@ const LazyCustomCursor = dynamic(
 
 export function AmbientLayers() {
   const [ready, setReady] = useState(false);
+  const [enableDesktopEffects, setEnableDesktopEffects] = useState(false);
 
   useEffect(() => {
-    const activate = () => setReady(true);
+    const desktopQuery = window.matchMedia(
+      "(min-width: 1024px) and (hover: hover) and (pointer: fine)"
+    );
+    const updateDeviceClass = () => {
+      setEnableDesktopEffects(desktopQuery.matches);
+    };
+    updateDeviceClass();
 
+    const activate = () => setReady(true);
     const idleApi = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
@@ -42,7 +50,9 @@ export function AmbientLayers() {
       }
     }, 350);
 
+    desktopQuery.addEventListener("change", updateDeviceClass);
     return () => {
+      desktopQuery.removeEventListener("change", updateDeviceClass);
       if (idleId !== 0 && typeof idleApi.cancelIdleCallback === "function") {
         idleApi.cancelIdleCallback(idleId);
       }
@@ -66,8 +76,12 @@ export function AmbientLayers() {
   return (
     <>
       <LazyShaderBackground />
-      <LazyClickWave />
-      <LazyCustomCursor />
+      {enableDesktopEffects ? (
+        <>
+          <LazyClickWave />
+          <LazyCustomCursor />
+        </>
+      ) : null}
     </>
   );
 }

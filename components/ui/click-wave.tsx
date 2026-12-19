@@ -9,7 +9,7 @@ interface WaveRipple {
   maxRadius: number;
 }
 
-const DURATION_MS = 1150;
+const DURATION_MS = 1350;
 
 export function ClickWave() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -18,7 +18,8 @@ export function ClickWave() {
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (reducedMotion) return;
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    if (reducedMotion || !desktopQuery.matches) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -53,14 +54,14 @@ export function ClickWave() {
           continue;
         }
 
-        // Ease-out water expansion
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const fade = Math.pow(1 - progress, 1.45);
-        const radius = Math.max(6, eased * ripple.maxRadius);
+        // Smooth fluid expansion with gentle exponential decay
+        const eased = 1 - Math.pow(1 - progress, 3.2);
+        const fade = Math.pow(1 - progress, 1.75);
+        const radius = Math.max(12, eased * ripple.maxRadius);
+        const innerR = Math.max(0, radius * 0.25);
 
-        // Subtle radial water refraction glow inside the crest
-        const innerR = Math.max(0, radius * 0.55);
-        const glow = ctx.createRadialGradient(
+        // Multi-band shaded water waves (trough shadows + soft violet crests, no hard stroke borders)
+        const waveShade = ctx.createRadialGradient(
           ripple.x,
           ripple.y,
           innerR,
@@ -68,41 +69,38 @@ export function ClickWave() {
           ripple.y,
           radius
         );
-        glow.addColorStop(0, "rgba(139, 92, 246, 0)");
-        glow.addColorStop(0.75, `rgba(139, 92, 246, ${(0.08 * fade).toFixed(4)})`);
-        glow.addColorStop(0.95, `rgba(168, 85, 247, ${(0.14 * fade).toFixed(4)})`);
-        glow.addColorStop(1, "rgba(196, 181, 253, 0)");
+
+        waveShade.addColorStop(0, "rgba(4, 4, 10, 0)");
+        waveShade.addColorStop(
+          0.26,
+          `rgba(124, 58, 237, ${(0.035 * fade).toFixed(4)})`
+        );
+        waveShade.addColorStop(
+          0.42,
+          `rgba(4, 4, 10, ${(0.14 * fade).toFixed(4)})`
+        );
+        waveShade.addColorStop(
+          0.56,
+          `rgba(139, 92, 246, ${(0.06 * fade).toFixed(4)})`
+        );
+        waveShade.addColorStop(
+          0.7,
+          `rgba(4, 4, 10, ${(0.18 * fade).toFixed(4)})`
+        );
+        waveShade.addColorStop(
+          0.84,
+          `rgba(167, 139, 250, ${(0.11 * fade).toFixed(4)})`
+        );
+        waveShade.addColorStop(
+          0.93,
+          `rgba(196, 181, 253, ${(0.065 * fade).toFixed(4)})`
+        );
+        waveShade.addColorStop(1, "rgba(139, 92, 246, 0)");
 
         ctx.beginPath();
         ctx.arc(ripple.x, ripple.y, radius, 0, Math.PI * 2);
-        ctx.fillStyle = glow;
+        ctx.fillStyle = waveShade;
         ctx.fill();
-
-        // Primary water crest ring
-        ctx.beginPath();
-        ctx.arc(ripple.x, ripple.y, radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(167, 139, 250, ${(0.58 * fade).toFixed(4)})`;
-        ctx.lineWidth = Math.max(1, 2.2 * (1 - progress * 0.6));
-        ctx.stroke();
-
-        // Trailing concentric water ripples
-        const secondRadius = radius * 0.72;
-        if (secondRadius > 4) {
-          ctx.beginPath();
-          ctx.arc(ripple.x, ripple.y, secondRadius, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(139, 92, 246, ${(0.36 * fade).toFixed(4)})`;
-          ctx.lineWidth = Math.max(0.75, 1.4 * (1 - progress * 0.5));
-          ctx.stroke();
-        }
-
-        const thirdRadius = radius * 0.46;
-        if (thirdRadius > 4) {
-          ctx.beginPath();
-          ctx.arc(ripple.x, ripple.y, thirdRadius, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(196, 181, 253, ${(0.22 * fade).toFixed(4)})`;
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
       }
 
       if (ripples.length > 0) {
@@ -114,13 +112,19 @@ export function ClickWave() {
     };
 
     const handlePointerDown = (e: PointerEvent) => {
-      if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (
+        e.pointerType === "touch" ||
+        window.innerWidth < 1024 ||
+        (e.button !== 0 && e.pointerType === "mouse")
+      ) {
+        return;
+      }
 
       const x = e.clientX;
       const y = e.clientY;
       const maxDx = Math.max(x, width - x);
       const maxDy = Math.max(y, height - y);
-      const maxRadius = Math.min(Math.hypot(maxDx, maxDy) * 0.42 + 120, 420);
+      const maxRadius = Math.min(Math.hypot(maxDx, maxDy) * 0.36 + 110, 360);
 
       ripples.push({
         x,
@@ -129,7 +133,7 @@ export function ClickWave() {
         maxRadius,
       });
 
-      if (ripples.length > 6) {
+      if (ripples.length > 5) {
         ripples.shift();
       }
 
