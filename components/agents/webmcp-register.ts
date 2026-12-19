@@ -5,8 +5,9 @@ import {
   projects,
   washqueueArchitectureLayers,
 } from "@/data/projects";
-import { parseCommandInput } from "@/lib/terminal/parser";
-import { findCommand } from "@/lib/terminal/registry";
+import { parseCommandInput, splitChainedCommands } from "@/lib/terminal/parser";
+import { findCommand, HOME_DIR } from "@/lib/terminal/registry";
+import type { TerminalOutputLine } from "@/lib/terminal/types";
 
 export interface WebMcpToolSchema {
   type: "object";
@@ -303,46 +304,90 @@ export function registerPortfolioWebMcp(
       annotations: { readOnlyHint: false },
       execute: async (input) => {
         const raw = typeof input.command === "string" ? input.command : "help";
-        const parsed = parseCommandInput(raw);
-        const def = findCommand(parsed.command);
-        if (!def) {
+        let virtualCwd = HOME_DIR;
+
+        const runChain = async (rawCmd: string): Promise<TerminalOutputLine[]> => {
+          const collected: TerminalOutputLine[] = [];
+          for (const segment of splitChainedCommands(rawCmd)) {
+            const parsed = parseCommandInput(segment);
+            if (!parsed.command) continue;
+
+            const def = findCommand(parsed.command);
+            if (!def) {
+              collected.push({
+                text: `Command not found: '${parsed.command}'. Try 'help'.`,
+                tone: "error",
+              });
+              break;
+            }
+
+            const lines = await def.execute(parsed.args, {
+              cwd: virtualCwd,
+              setCwd: (nextPath) => {
+                virtualCwd = nextPath;
+              },
+              navigateSection: (sectionId) => {
+                if (ctx.getPathname() === "/") {
+                  ctx.scrollTo(`#${sectionId}`);
+                } else {
+                  ctx.navigate(`/#${sectionId}`);
+                }
+              },
+              navigateRoute: (path) => ctx.navigate(path),
+              openExternal: (url) =>
+                window.open(url, "_blank", "noopener,noreferrer"),
+              copyToClipboard: async (value) => {
+                try {
+                  await navigator.clipboard.writeText(value);
+                  return true;
+                } catch {
+                  return false;
+                }
+              },
+              clearScreen: () => undefined,
+              closeTerminal: () => undefined,
+              getCommandHistory: () => [rawCmd],
+              runCommand: async (nested) => {
+                const nestedLines = await runChain(nested);
+                collected.push(...nestedLines);
+              },
+              currentPathname: ctx.getPathname(),
+            });
+
+            if (lines && lines.length > 0) {
+              collected.push(...lines);
+              if (lines.some((l) => l.tone === "error")) {
+                break;
+              }
+            }
+          }
+          return collected;
+        };
+
+        const lines = await runChain(raw);
+        if (lines.length === 1 && lines[0].tone === "error" && lines[0].text.startsWith("Command not found")) {
           return {
             ok: false,
-            error: `Command not found: '${parsed.command}'. Try 'help'.`,
+            error: lines[0].text,
           };
         }
-
-        const lines = await def.execute(parsed.args, {
-          navigateSection: (sectionId) => {
-            if (ctx.getPathname() === "/") {
-              ctx.scrollTo(`#${sectionId}`);
-            } else {
-              ctx.navigate(`/#${sectionId}`);
-            }
-          },
-          navigateRoute: (path) => ctx.navigate(path),
-          openExternal: (url) =>
-            window.open(url, "_blank", "noopener,noreferrer"),
-          copyToClipboard: async (value) => {
-            try {
-              await navigator.clipboard.writeText(value);
-              return true;
-            } catch {
-              return false;
-            }
-          },
-          clearScreen: () => undefined,
-          closeTerminal: () => undefined,
-          getCommandHistory: () => [raw],
-          currentPathname: ctx.getPathname(),
-        });
 
         return {
           ok: true,
           command: raw,
-          output: (lines ?? []).map((line) => ({
+          cwd: virtualCwd,
+          output: lines.map((line) => ({
             label: line.label ?? null,
-            text: line.text,
+            text:
+              line.interactiveItems && line.interactiveItems.length > 0
+                ? line.interactiveItems
+                    .map((item) =>
+                      item.permissions
+                        ? `${item.permissions} ${item.label} ${item.meta ?? ""}`.trim()
+                        : item.label
+                    )
+                    .join("  ")
+                : line.text,
           })),
         };
       },

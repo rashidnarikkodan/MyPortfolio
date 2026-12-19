@@ -16,7 +16,7 @@ Static Next.js App Router portfolio (`output: "export"`) crafted in the **MONOLI
 ## Key Features
 
 - **Minimal Header & Edge-Pinned Spatial Navigation:** Clean top-right terminal + `Index` triggers, right-edge vertical progress filament, and full-screen editorial curtain.
-- **Interactive Portfolio Terminal (`rashid@portfolio:~$`):** Modular command parser, registry, history, and contextual autocomplete (`home`, `projects`, `washqueue`, `venicara`, `bookmyvenue`, `aadhaarlens`, `campfire`, `recipesearcher`, `burj-al-khaleej`, `architecture`, `experience`, `skills`, `whoami`, `resume`, `email`, `github`, `linkedin`, `help`, `clear`, `exit`).
+- **Interactive Portfolio Terminal (`rashid@portfolio/\n❯`):** Modular command parser, registry, history, and contextual autocomplete (`home`, `projects`, `washqueue`, `venicara`, `bookmyvenue`, `aadhaarlens`, `campfire`, `recipesearcher`, `burj-al-khaleej`, `architecture`, `experience`, `skills`, `whoami`, `resume`, `email`, `github`, `linkedin`, `help`, `clear`, `exit`).
 - **Dedicated Portrait Slot:** Renders your portrait automatically from `public/images/rashid.jpg` (or `NEXT_PUBLIC_PORTRAIT_URL`), falling back cleanly to the typography-first hero layout.
 - **Cinematic Project Showcases & WashQueue Architecture Blueprint:** Interactive previews and case studies across 7 projects plus WashQueue's 4-subsystem interactive data-flow and schema explorer.
 - **Direct Static Contact Channels:** Direct `mailto:`, clipboard copy, phone, GitHub, LinkedIn, LeetCode, and resume PDF download without requiring a backend server.

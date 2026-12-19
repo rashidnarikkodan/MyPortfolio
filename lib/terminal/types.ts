@@ -5,16 +5,27 @@ export interface TerminalAction {
   onTrigger: () => void;
 }
 
+export interface TerminalInteractiveItem {
+  label: string;
+  meta?: string;
+  permissions?: string;
+  tone?: TerminalTone;
+  isDir?: boolean;
+  onSelect: () => void;
+}
+
 export interface TerminalOutputLine {
   text: string;
   tone?: TerminalTone;
   label?: string;
   action?: TerminalAction;
+  interactiveItems?: TerminalInteractiveItem[];
 }
 
 export interface TerminalEntry {
   id: string;
   command?: string;
+  promptPath?: string;
   isInterrupt?: boolean;
   lines: TerminalOutputLine[];
 }
@@ -27,6 +38,8 @@ export interface ParsedCommand {
 }
 
 export interface TerminalRuntimeContext {
+  cwd: string;
+  setCwd: (nextPath: string) => void;
   navigateSection: (sectionId: string) => void;
   navigateRoute: (path: string) => void;
   openExternal: (url: string) => void;
@@ -34,6 +47,7 @@ export interface TerminalRuntimeContext {
   clearScreen: () => void;
   closeTerminal: () => void;
   getCommandHistory: () => string[];
+  runCommand: (commandText: string) => Promise<void>;
   currentPathname: string;
 }
 

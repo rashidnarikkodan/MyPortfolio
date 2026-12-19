@@ -3,23 +3,35 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSmoothScroll } from "@/components/providers/smooth-scroll-provider";
-import { TerminalOutput } from "@/components/terminal/terminal-output";
+import { PromptHeader, TerminalOutput } from "@/components/terminal/terminal-output";
+import { siteConfig } from "@/config/site";
+import { projects } from "@/data/projects";
 import { getAutocompleteCandidates } from "@/lib/terminal/autocomplete";
-import { parseCommandInput } from "@/lib/terminal/parser";
+import { parseCommandInput, splitChainedCommands } from "@/lib/terminal/parser";
 import { findCommand } from "@/lib/terminal/registry";
-import type { TerminalEntry, TerminalRuntimeContext } from "@/lib/terminal/types";
+import type {
+  TerminalEntry,
+  TerminalOutputLine,
+  TerminalRuntimeContext,
+} from "@/lib/terminal/types";
+import { HOME_DIR } from "@/lib/terminal/vfs";
 
-const PROMPT_LABEL = "rashid@portfolio:~$";
+const PROMPT_LABEL = "rashid@portfolio/\n❯";
 
 const WELCOME_ENTRY: TerminalEntry = {
   id: "welcome",
   lines: [
-    { text: "Interactive portfolio terminal.", tone: "accent" },
+    { text: "rashid@portfolio", tone: "accent" },
+    { text: "----------------", tone: "muted" },
+    { label: "Name", text: siteConfig.name },
+    { label: "Role", text: siteConfig.role },
+    { label: "Location", text: siteConfig.location },
     {
-      text: "Explore projects, engineering experience, technologies and contact information.",
-      tone: "default",
+      label: "Stack",
+      text: "TypeScript · React · Next.js · Node.js · MongoDB · Redis",
     },
-    { text: "Type 'help' to see available commands.", tone: "muted" },
+    { label: "Projects", text: `${projects.length} indexed` },
+    { label: "Email", text: siteConfig.email, tone: "violet" },
   ],
 };
 
@@ -30,15 +42,24 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
   const { scrollTo } = useSmoothScroll();
 
   const [open, setOpen] = useState(initialOpen);
+  const [cwd, setCwdState] = useState<string>(HOME_DIR);
   const [input, setInput] = useState("");
   const [entries, setEntries] = useState<TerminalEntry[]>([WELCOME_ENTRY]);
   const [commandHistory, setCommandHistory] = useState<string[]>([]);
   const [historyCursor, setHistoryCursor] = useState<number>(-1);
   const [suggestionIdx, setSuggestionIdx] = useState<number>(0);
 
+  const cwdRef = useRef<string>(HOME_DIR);
+  const historyRef = useRef<string[]>([]);
   const draftInputRef = useRef<string>("");
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollEndRef = useRef<HTMLDivElement>(null);
+  const runCommandRef = useRef<(rawText: string) => Promise<void>>(async () => {});
+
+  const setCwd = useCallback((nextPath: string) => {
+    cwdRef.current = nextPath;
+    setCwdState(nextPath);
+  }, []);
 
   const closeTerminal = useCallback(() => {
     setOpen(false);
@@ -81,38 +102,41 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
     setEntries([]);
   }, []);
 
-  const runtimeCtx = useMemo<TerminalRuntimeContext>(
-    () => ({
+  const buildRuntimeContext = useCallback(
+    (): TerminalRuntimeContext => ({
+      cwd: cwdRef.current,
+      setCwd,
       navigateSection,
       navigateRoute,
       openExternal,
       copyToClipboard,
       clearScreen,
       closeTerminal,
-      getCommandHistory: () => commandHistory,
+      getCommandHistory: () => historyRef.current,
+      runCommand: (commandText: string) => runCommandRef.current(commandText),
       currentPathname: pathname,
     }),
     [
       clearScreen,
       closeTerminal,
-      commandHistory,
       copyToClipboard,
       navigateRoute,
       navigateSection,
       openExternal,
       pathname,
+      setCwd,
     ]
   );
 
   const suggestions = useMemo(() => {
     if (historyCursor !== -1) return [];
-    return getAutocompleteCandidates(input);
-  }, [historyCursor, input]);
+    return getAutocompleteCandidates(input, cwd);
+  }, [cwd, historyCursor, input]);
 
   const runCommand = useCallback(
     async (rawText: string) => {
-      const parsed = parseCommandInput(rawText);
       const trimmed = rawText.trim();
+      const startCwd = cwdRef.current;
 
       setHistoryCursor(-1);
       draftInputRef.current = "";
@@ -122,58 +146,74 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
       if (!trimmed) {
         setEntries((prev) => [
           ...prev,
-          { id: `${Date.now()}-${Math.random()}`, command: "", lines: [] },
-        ]);
-        return;
-      }
-
-      setCommandHistory((prev) => [...prev, trimmed]);
-
-      const def = findCommand(parsed.command);
-      if (!def) {
-        setEntries((prev) => [
-          ...prev,
           {
             id: `${Date.now()}-${Math.random()}`,
-            command: trimmed,
-            lines: [
-              {
-                text: `Command not found: '${parsed.command}'. Type 'help' to see available commands.`,
-                tone: "error",
-              },
-            ],
-          },
-        ]);
-        return;
-      }
-
-      const result = await def.execute(parsed.args, runtimeCtx);
-      if (parsed.command === "clear") {
-        return;
-      }
-
-      if (result && result.length > 0) {
-        setEntries((prev) => [
-          ...prev,
-          {
-            id: `${Date.now()}-${Math.random()}`,
-            command: trimmed,
-            lines: result,
-          },
-        ]);
-      } else {
-        setEntries((prev) => [
-          ...prev,
-          {
-            id: `${Date.now()}-${Math.random()}`,
-            command: trimmed,
+            command: "",
+            promptPath: startCwd,
             lines: [],
           },
         ]);
+        return;
       }
+
+      historyRef.current = [...historyRef.current, trimmed];
+      setCommandHistory(historyRef.current);
+
+      const segments = splitChainedCommands(trimmed);
+      const collectedLines: TerminalOutputLine[] = [];
+      let clearedDuringChain = false;
+
+      for (const segment of segments) {
+        const parsed = parseCommandInput(segment);
+        if (!parsed.command) continue;
+
+        const def = findCommand(parsed.command);
+        if (!def) {
+          collectedLines.push({
+            text: `Command not found: '${parsed.command}'. Type 'help' to see available commands.`,
+            tone: "error",
+          });
+          break;
+        }
+
+        if (parsed.command === "clear" || parsed.command === "cls") {
+          clearScreen();
+          clearedDuringChain = true;
+          collectedLines.length = 0;
+          continue;
+        }
+
+        const result = await def.execute(parsed.args, buildRuntimeContext());
+        if (result && result.length > 0) {
+          collectedLines.push(...result);
+          if (result.some((line) => line.tone === "error")) {
+            break;
+          }
+        }
+      }
+
+      if (clearedDuringChain && collectedLines.length === 0) {
+        return;
+      }
+
+      setEntries((prev) => [
+        ...prev,
+        {
+          id: `${Date.now()}-${Math.random()}`,
+          command: trimmed,
+          promptPath: startCwd,
+          lines: collectedLines,
+        },
+      ]);
+
+      window.setTimeout(() => inputRef.current?.focus(), 0);
     },
-    [runtimeCtx]
+    [buildRuntimeContext, clearScreen]
   );
+
+  useEffect(() => {
+    runCommandRef.current = runCommand;
+  }, [runCommand]);
 
   useEffect(() => {
     const handleOpen = () => setOpen(true);
@@ -234,6 +274,7 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
         {
           id: `${Date.now()}-${Math.random()}`,
           command: canceled,
+          promptPath: cwdRef.current,
           isInterrupt: true,
           lines: [],
         },
@@ -322,41 +363,20 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
       role="dialog"
       aria-modal="true"
       aria-label="Portfolio terminal"
-      onClick={closeTerminal}
-      className="animate-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-background/65 p-3 backdrop-blur-md sm:p-6"
+      onClick={() => inputRef.current?.focus()}
+      className="animate-modal-backdrop no-print fixed inset-0 z-[70] flex h-dvh w-screen flex-col bg-[#040406] font-mono text-sm leading-relaxed text-[#e5e7eb]"
     >
+      {/* Full-Screen Terminal Surface */}
       <div
-        onClick={(e) => {
-          e.stopPropagation();
-          inputRef.current?.focus();
-        }}
-        className="animate-modal-surface relative flex h-[85vh] w-full flex-col overflow-hidden rounded-2xl border border-white/[0.11] bg-[#07080d]/92 font-mono text-sm leading-relaxed text-[#e5e7eb] shadow-[0_32px_110px_rgba(0,0,0,0.92),0_0_0_1px_rgba(139,92,246,0.14)] backdrop-blur-2xl sm:h-[78vh] sm:max-w-4xl"
+        aria-live="polite"
+        className="flex-1 space-y-5 overflow-y-auto px-5 py-6 pr-16 text-[14px] sm:px-10 sm:py-8 sm:pr-20 sm:text-[15px]"
       >
-        {/* Minimal Session Hairline Header (No close X button, no decorative dots) */}
-        <div className="flex items-center justify-between border-b border-white/[0.07] px-5 py-3 text-xs text-muted sm:px-8">
-          <span className="tracking-wide text-[#94a3b8]">
-            rashid@portfolio <span className="text-primary">/</span> interactive shell
-          </span>
-          <span className="hidden text-[11px] text-muted sm:inline">
-            type <span className="text-[#cbd5e1]">help</span> or press{" "}
-            <span className="text-[#cbd5e1]">Esc</span>
-          </span>
-        </div>
+        <TerminalOutput entries={entries} promptLabel={PROMPT_LABEL} />
 
-        {/* Output History + Active Prompt */}
-        <div
-          aria-live="polite"
-          className="flex-1 space-y-5 overflow-y-auto px-5 py-5 text-[14px] sm:px-8 sm:py-7 sm:text-[15px]"
-        >
-          <TerminalOutput entries={entries} promptLabel={PROMPT_LABEL} />
-
-          <div className="flex flex-wrap items-baseline gap-2.5 pt-1">
-            <span className="shrink-0 select-none">
-              <span className="text-primary">rashid@portfolio</span>
-              <span className="text-muted">:</span>
-              <span className="text-primary-light">~</span>
-              <span className="text-muted">$</span>
-            </span>
+        <div className="space-y-1 pt-1">
+          <PromptHeader cwd={cwd} />
+          <div className="flex items-baseline gap-2.5">
+            <span className="shrink-0 select-none text-primary-light">❯</span>
             <input
               ref={inputRef}
               type="text"
@@ -377,57 +397,48 @@ export function PortfolioTerminal({ initialOpen = false }: { initialOpen?: boole
               aria-controls={suggestions.length > 0 ? "terminal-suggestions" : undefined}
               aria-activedescendant={activeSuggestionId}
               aria-label="Terminal command input"
-              className="terminal-input min-w-[12ch] flex-1 border-none bg-transparent text-[14px] text-foreground caret-primary outline-none sm:text-[15px]"
+              className="terminal-input min-w-[12ch] flex-1 border-none bg-transparent text-base text-foreground caret-primary outline-none lg:text-[15px]"
             />
           </div>
-
-          {/* Contextual Autocomplete (Shown only while typing) */}
-          {suggestions.length > 0 ? (
-            <div
-              id="terminal-suggestions"
-              role="listbox"
-              aria-label="Command suggestions"
-              className="space-y-0.5 border-t border-white/[0.06] pt-3 text-xs sm:text-[13px]"
-            >
-              {suggestions.map((item, idx) => {
-                const active = idx === suggestionIdx;
-                return (
-                  <button
-                    key={item.value}
-                    id={`terminal-suggestion-${idx}`}
-                    type="button"
-                    role="option"
-                    aria-selected={active}
-                    onMouseEnter={() => setSuggestionIdx(idx)}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setInput(item.value);
-                      inputRef.current?.focus();
-                    }}
-                    className={`flex w-full items-baseline justify-between gap-4 border-l-2 px-3 py-1.5 text-left transition-colors ${
-                      active
-                        ? "border-primary bg-primary/[0.1] text-primary-light"
-                        : "border-transparent text-[#8b92a1] hover:text-[#e5e7eb]"
-                    }`}
-                  >
-                    <span>{item.value}</span>
-                    <span className="truncate text-[11px] text-muted">
-                      {item.hint}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
-
-          <div ref={scrollEndRef} />
         </div>
 
-        {/* Quiet Keyboard Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] px-5 py-3 text-[11px] text-muted sm:px-8">
-          <span>Tab complete · ↑↓ history · Ctrl+L clear · Ctrl+C cancel</span>
-          <span>Ctrl+Enter, Esc, or exit to close</span>
-        </div>
+        {/* Minimal inline tab-completion list while typing (no hints) */}
+        {suggestions.length > 0 ? (
+          <div
+            id="terminal-suggestions"
+            role="listbox"
+            aria-label="Command suggestions"
+            className="flex flex-wrap gap-x-5 gap-y-2 pt-2 text-xs sm:text-[13px]"
+          >
+            {suggestions.map((item, idx) => {
+              const active = idx === suggestionIdx;
+              return (
+                <button
+                  key={item.value}
+                  id={`terminal-suggestion-${idx}`}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onMouseEnter={() => setSuggestionIdx(idx)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setInput(item.value);
+                    inputRef.current?.focus();
+                  }}
+                  className={`py-1 text-left transition-colors sm:py-0 ${
+                    active
+                      ? "text-primary-light underline underline-offset-4"
+                      : "text-[#8b92a1] hover:text-[#e5e7eb]"
+                  }`}
+                >
+                  {item.value}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+
+        <div ref={scrollEndRef} />
       </div>
     </div>
   );

@@ -1,6 +1,46 @@
 import type { ParsedCommand } from "@/lib/terminal/types";
 
 /**
+ * Splits a raw command line into sequential segments on `&&` operators outside quotes.
+ */
+export function splitChainedCommands(raw: string): string[] {
+  const segments: string[] = [];
+  let current = "";
+  let quote: '"' | "'" | null = null;
+
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      current += ch;
+      continue;
+    }
+
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+      continue;
+    }
+
+    if (ch === "&" && raw[i + 1] === "&") {
+      segments.push(current.trim());
+      current = "";
+      i++;
+      continue;
+    }
+
+    current += ch;
+  }
+
+  const tail = current.trim();
+  if (tail.length > 0 || segments.length > 0) {
+    segments.push(tail);
+  }
+
+  return segments.filter(Boolean);
+}
+
+/**
  * Tokenizes a terminal input string into command name + arguments,
  * respecting single and double quotes without executing any shell syntax.
  */
