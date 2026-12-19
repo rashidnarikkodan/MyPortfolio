@@ -6,7 +6,6 @@ import { educationEntries, experiences } from "@/data/experience";
 export function ExperienceSection() {
   const ducbot = experiences[0];
   const brototype = educationEntries[0];
-  const higherSecondary = educationEntries[1];
 
   return (
     <section
@@ -90,16 +89,6 @@ export function ExperienceSection() {
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     </div>
-                  ) : null}
-
-                  {higherSecondary ? (
-                    <p className="mt-6 text-sm text-[#8b92a1] sm:text-[15px]">
-                      Prior Education:{" "}
-                      <span className="text-[#d1d5db]">
-                        {higherSecondary.program}
-                      </span>
-                      , {higherSecondary.institution} ({higherSecondary.period})
-                    </p>
                   ) : null}
                 </div>
               </div>

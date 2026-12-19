@@ -57,14 +57,6 @@ export const educationEntries: EducationEntry[] = [
     details:
       "Intensive project-based full-stack web development training centered on building production-grade MERN and TypeScript applications, Clean Architecture, regular technical reviews, and collaborative team projects.",
   },
-  {
-    id: "higher-secondary",
-    program: "Higher Secondary (Humanities)",
-    institution: "Kerala State Board",
-    period: "Jun 2023 – Mar 2025",
-    details:
-      "Completed higher secondary education under the Kerala State Board.",
-  },
 ];
 
 export const aboutContent = {
